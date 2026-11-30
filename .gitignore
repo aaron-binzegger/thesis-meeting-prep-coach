@@ -31,3 +31,6 @@ Thumbs.db
 
 # Handover folder from the project notes (copied into data-source/ and docs/)
 Repo Handover/
+
+# Talk backup export (npm run talk:export)
+talk-export/
