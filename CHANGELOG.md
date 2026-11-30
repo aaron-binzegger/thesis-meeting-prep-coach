@@ -44,6 +44,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Peer test section on How it works, marked "Results coming soon".
 - Screenshots of the main screens in `docs/screenshots/`.
 - Complete README: focus, prompt workflow, use in your own AI, evaluation in short, limitations, privacy, AI use and screenshots.
+- Talk mode (`/#/talk`): the final presentation as one 2.5D canvas in the app's design, with a camera that glides between eight stations, the live app as an interactive demo station, a 3D wall of the 39 test runs, verbatim output snippets and the crumpled note that unfolds into the prep sheet.
+- Presenter view (`/#/talk/presenter`) in a second window, kept in sync offline: current and next beat, speaker, speaker notes, a 7:00 countdown with colour states and per-section target versus actual time.
+- One content file for all talk texts and speaker notes (`src/talk/talk-content.ts`, marked as drafts) and verbatim run data (`src/talk/talk-data.ts`) checked against the spec and `data-source/`.
+- `npm run talk:export`: backup export of every beat as PNG and one PDF; reduced-motion fallback with cross-fades.
+- Talk docs: spec, script and `docs/talk/README.md` with the on-site checklist.
 
 ### Changed
 
