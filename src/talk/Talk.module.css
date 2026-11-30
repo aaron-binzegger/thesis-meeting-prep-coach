@@ -51,12 +51,21 @@
   white-space: nowrap;
 }
 
-/* Reduced motion: no flights and no movement, only cross-fades. */
+/*
+ * Reduced motion: no flights and no movement, only cross-fades. The global
+ * prefers-reduced-motion rule cuts every transition to 0.01ms, so the fades get
+ * their length back here (opacity only, nothing moves).
+ */
 .root[data-motion='reduce'] *,
 .root[data-motion='reduce'] *::before,
 .root[data-motion='reduce'] *::after {
   transition-property: opacity !important;
+  transition-duration: 450ms !important;
   animation: none !important;
+}
+
+.root[data-motion='reduce'] .viewport {
+  transition-duration: 240ms !important;
 }
 
 /* Export: every beat in its final state at once. */
