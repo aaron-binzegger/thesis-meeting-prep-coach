@@ -1,0 +1,68 @@
+/* Talk mode: the desk, the viewport and the camera-driven world. */
+
+.root {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 35%, #f3f5f2 0%, var(--desk) 55%, #dde1dc 100%);
+  outline: none;
+}
+
+.viewport {
+  position: absolute;
+  inset: 0;
+  perspective-origin: 50% 50%;
+  transition: opacity 240ms ease;
+}
+
+.viewport[data-fading='true'] {
+  opacity: 0;
+}
+
+.world {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+}
+
+.black {
+  position: absolute;
+  inset: 0;
+  background: #000;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 300ms ease;
+}
+
+.black[data-on='true'] {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Reduced motion: no flights and no movement, only cross-fades. */
+.root[data-motion='reduce'] *,
+.root[data-motion='reduce'] *::before,
+.root[data-motion='reduce'] *::after {
+  transition-property: opacity !important;
+  animation: none !important;
+}
+
+/* Export: every beat in its final state at once. */
+.root[data-motion='none'] *,
+.root[data-motion='none'] *::before,
+.root[data-motion='none'] *::after {
+  transition: none !important;
+  animation: none !important;
+}
