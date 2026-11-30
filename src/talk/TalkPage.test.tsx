@@ -49,7 +49,8 @@ describe('talk mode', () => {
     press('ArrowLeft');
     expect(beatOf(container)).toBe(0);
     unmount();
-  });
+    // Renders the whole canvas once per key press: slow in jsdom, fast in a browser.
+  }, 30000);
 
   it('opens at the beat in the URL and announces it', () => {
     const { container, unmount } = renderAt('/talk?beat=4&motion=none', <TalkPage />);
