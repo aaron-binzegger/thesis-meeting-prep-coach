@@ -60,7 +60,7 @@ export function cameraFor(station: StationId, ref: string): Camera {
         ? base('compare', { x: c.x - 430, y: c.y + 20, zoom: 1.3 })
         : base('compare', { zoom: 0.98 });
     case 'promises':
-      return base('promises', { rx: 16, y: c.y + 40 });
+      return base('promises', { rx: 8, y: c.y + 20 });
     case 'versions': {
       const i = Math.max(0, versionOrderRefs.indexOf(ref));
       return base('versions', {
@@ -70,11 +70,14 @@ export function cameraFor(station: StationId, ref: string): Camera {
       });
     }
     case 'wall':
-      return ref === 'x2' ? base('wall', { zoom: 0.95 }) : base('wall', { zoom: 0.92, rx: 2 });
+      return ref === 'x2' ? base('wall', { zoom: 0.95 }) : base('wall', { zoom: 0.97, rx: 2 });
     case 'limitations':
       return base('limitations', { rx: 8 });
     case 'ending':
-      return base('ending', { zoom: ref === 'close' ? 0.96 : 1 });
+      // First the unfolding sheet alone, then the closing line next to it.
+      return ref === 'close'
+        ? base('ending', { zoom: 0.96 })
+        : base('ending', { x: c.x - 400, zoom: 1.02 });
   }
 }
 

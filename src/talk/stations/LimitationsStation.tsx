@@ -16,9 +16,9 @@ export function LimitationsStation({ view }: { view: StationView }) {
           <div className={styles.crackedTile} data-cracked={blind} aria-hidden="true">
             <span>{BLIND_SPOT.haiku.runId}</span>
             <svg viewBox="0 0 200 150" className={styles.crack} preserveAspectRatio="none">
-              <path d="M96 0 L104 28 L88 52 L110 78 L94 104 L116 128 L104 150" pathLength={1} />
-              <path d="M88 52 L60 64 L46 88" pathLength={1} />
-              <path d="M110 78 L140 86 L156 110" pathLength={1} />
+              <path d="M96 0 L104 20 L88 38 L110 56 L94 74 L108 92" pathLength={1} />
+              <path d="M88 38 L60 48 L44 66" pathLength={1} />
+              <path d="M110 56 L140 62 L158 82" pathLength={1} />
             </svg>
           </div>
           <div className={styles.models}>
