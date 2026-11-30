@@ -1,0 +1,159 @@
+/* Station 6: three small cards. */
+
+.card {
+  position: absolute;
+  top: 190px;
+  height: 720px;
+  padding: 48px;
+  background: var(--paper);
+  border-radius: var(--radius-paper);
+  box-shadow:
+    0 1px 0 var(--paper-edge),
+    0 40px 60px -30px rgb(27 36 64 / 32%);
+  opacity: 0;
+  transform: translate3d(0, 50px, 0);
+  transition:
+    opacity 600ms ease,
+    transform 900ms var(--ease-out);
+}
+
+.card[data-shown='true'] {
+  opacity: 1;
+  transform: translate3d(0, 0, 40px);
+}
+
+.wide {
+  left: 80px;
+  width: 900px;
+}
+
+.second {
+  left: 1020px;
+  width: 400px;
+}
+
+.third {
+  left: 1460px;
+  width: 380px;
+}
+
+.title {
+  margin: 0 0 32px;
+  font-family: var(--font-serif);
+  font-size: 58px;
+  font-weight: 600;
+  line-height: 1.08;
+  color: var(--ink);
+}
+
+.icon {
+  margin-bottom: 28px;
+  color: var(--accent);
+}
+
+.blind {
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  gap: 36px;
+  align-items: start;
+}
+
+/* The tile that cracks: the run that missed the blind spot. */
+.crackedTile {
+  position: relative;
+  display: grid;
+  place-items: end center;
+  height: 180px;
+  padding-bottom: 14px;
+  font-family: var(--font-sans);
+  font-size: 30px;
+  font-weight: 700;
+  color: var(--must);
+  background: #fbeceb;
+  isolation: isolate;
+  border: 3px solid var(--must);
+  border-radius: 6px;
+}
+
+.crack {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.crack path {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 3.5;
+  stroke-linejoin: bevel;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 1200ms var(--ease-out) 300ms;
+  vector-effect: non-scaling-stroke;
+}
+
+.crackedTile[data-cracked='true'] .crack path {
+  stroke-dashoffset: 0;
+}
+
+.models {
+  display: grid;
+  gap: 22px;
+}
+
+.model {
+  margin: 0;
+  padding: 20px 24px;
+  background: var(--paper);
+  border: 2px solid var(--ruling);
+  border-radius: var(--radius-control);
+  opacity: 0;
+  transform: translate3d(60px, 0, 0);
+  transition:
+    opacity 500ms ease,
+    transform 800ms var(--ease-out);
+}
+
+.model[data-shown='true'] {
+  opacity: 1;
+  transform: none;
+}
+
+.modelHead {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  margin-bottom: 8px;
+  font-family: var(--font-sans);
+  font-size: 30px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.missed {
+  padding: 0 14px;
+  font-size: 24px;
+  color: var(--must);
+  border: 2px solid currentcolor;
+  border-radius: var(--radius-pill);
+}
+
+.mini {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 32px;
+  line-height: 1.3;
+  color: var(--ink);
+}
+
+.numbers {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 44px;
+  font-weight: 700;
+  color: var(--ink);
+}
