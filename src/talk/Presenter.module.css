@@ -112,9 +112,11 @@
   margin: 0 0 12px;
 }
 
+.main,
 .side {
   display: grid;
   gap: 16px;
+  align-content: start;
 }
 
 .clock {

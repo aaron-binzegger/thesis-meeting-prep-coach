@@ -117,21 +117,54 @@ export default function PresenterPage() {
       </header>
 
       <main className={styles.grid}>
-        <section className={styles.now} aria-labelledby="now-title">
-          <p className={styles.kicker}>Now</p>
-          <h2 id="now-title" className={styles.beatTitle}>
-            {current.title}
-          </h2>
-          <p className={styles.speaker} data-speaker={current.speaker}>
-            Speaker: <strong>{current.speaker}</strong>
-          </p>
-          {current.caption && <p className={styles.caption}>On screen: “{current.caption}”</p>}
-          <div className={styles.notes} aria-label="Speaker notes">
-            {current.notes.split('\n').map((line) => (
-              <p key={line}>{line}</p>
-            ))}
-          </div>
-        </section>
+        <div className={styles.main}>
+          <section className={styles.now} aria-labelledby="now-title">
+            <p className={styles.kicker}>Now</p>
+            <h2 id="now-title" className={styles.beatTitle}>
+              {current.title}
+            </h2>
+            <p className={styles.speaker} data-speaker={current.speaker}>
+              Speaker: <strong>{current.speaker}</strong>
+            </p>
+            {current.caption && <p className={styles.caption}>On screen: “{current.caption}”</p>}
+            <div className={styles.notes} aria-label="Speaker notes">
+              {current.notes.split('\n').map((line) => (
+                <p key={line}>{line}</p>
+              ))}
+            </div>
+          </section>
+          <table className={styles.table}>
+            <caption className={styles.kicker}>Sections: target and actual</caption>
+            <thead>
+              <tr>
+                <th scope="col">Section</th>
+                <th scope="col">Target</th>
+                <th scope="col">Actual</th>
+                <th scope="col">Ends at</th>
+              </tr>
+            </thead>
+            <tbody>
+              {sections.map((s, i) => {
+                const actual = timer.perSection[s.id];
+                const over = actual > s.targetSeconds;
+                return (
+                  <tr key={s.id} data-current={s.id === current.section || undefined}>
+                    <th scope="row">
+                      {s.title}
+                      <span className={styles.who}>{s.who}</span>
+                    </th>
+                    <td>{formatClock(s.targetSeconds)}</td>
+                    <td data-over={over || undefined}>
+                      {formatClock(actual)}
+                      {over && <span className={styles.overTag}> over</span>}
+                    </td>
+                    <td>{formatClock(sectionEnds[i]!)}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
 
         <aside className={styles.side}>
           <section className={styles.clock} data-state={state} aria-labelledby="clock-title">
@@ -189,38 +222,6 @@ export default function PresenterPage() {
               Next <ChevronRight size={22} aria-hidden="true" />
             </button>
           </nav>
-
-          <table className={styles.table}>
-            <caption className={styles.kicker}>Sections: target and actual</caption>
-            <thead>
-              <tr>
-                <th scope="col">Section</th>
-                <th scope="col">Target</th>
-                <th scope="col">Actual</th>
-                <th scope="col">Ends at</th>
-              </tr>
-            </thead>
-            <tbody>
-              {sections.map((s, i) => {
-                const actual = timer.perSection[s.id];
-                const over = actual > s.targetSeconds;
-                return (
-                  <tr key={s.id} data-current={s.id === current.section || undefined}>
-                    <th scope="row">
-                      {s.title}
-                      <span className={styles.who}>{s.who}</span>
-                    </th>
-                    <td>{formatClock(s.targetSeconds)}</td>
-                    <td data-over={over || undefined}>
-                      {formatClock(actual)}
-                      {over && <span className={styles.overTag}> over</span>}
-                    </td>
-                    <td>{formatClock(sectionEnds[i]!)}</td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
         </aside>
       </main>
 
