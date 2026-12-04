@@ -10,7 +10,7 @@ import {
   type StationId,
 } from './talk-content.ts';
 import { promptVersionOf } from './beats.ts';
-import { mergeFullViews, promptDesign, unmergedBeats } from './talk-content.ts';
+import { chatReplay, mergeFullViews, promptDesign, unmergedBeats } from './talk-content.ts';
 import { promptZooms, versionOrder, wallRows } from './talk-data.ts';
 
 import contentSource from './talk-content.ts?raw';
@@ -42,7 +42,7 @@ describe('talk content (talk spec section 6)', () => {
     const stations: StationId[] = [
       'title',
       'demo',
-      'compare',
+      'chat',
       'promises',
       'versions',
       'wall',
@@ -61,8 +61,9 @@ describe('talk content (talk spec section 6)', () => {
     const refs: [StationId, string][] = [
       ['demo', 'luca'],
       ['demo', 'mia'],
-      ['compare', 'sheets'],
-      ['compare', 'topics'],
+      ['chat', 'input'],
+      ['chat', 'stream'],
+      ['chat', 'topics'],
       ['promises', 'rules'],
       ['promises', 'decisions'],
       ['promises', 'notes'],
@@ -99,6 +100,28 @@ describe('talk content (talk spec section 6)', () => {
   });
 });
 
+describe('chat window beats (talk spec revision 2, stage 2)', () => {
+  it('runs demo → C0 → C1 → C2 → the three promise cards, each with a cue', () => {
+    const from = indexOf('demo', 'mia');
+    expect(beats.slice(from, from + 7).map((b) => `${b.station}:${b.ref}`)).toEqual([
+      'demo:mia',
+      'chat:input',
+      'chat:stream',
+      'chat:topics',
+      'promises:rules',
+      'promises:decisions',
+      'promises:notes',
+    ]);
+    beats.filter((b) => b.station === 'chat').forEach((b) => expect(b.cue, b.id).toBeTruthy());
+  });
+
+  it('streams in about 6–8 s and names the model in the header', () => {
+    expect(chatReplay.streamMs).toBeGreaterThanOrEqual(6000);
+    expect(chatReplay.streamMs).toBeLessThanOrEqual(8000);
+    expect(labels.chatModel).toContain('Haiku');
+  });
+});
+
 describe('station views', () => {
   it('reveals parts of a station as their beats are reached', () => {
     const first = indexOf('promises', 'rules');
@@ -117,8 +140,8 @@ describe('headings', () => {
     expect(headingOf(indexOf('limitations', 'blind-spot'))).toBe(
       headingOf(indexOf('limitations', 'row')),
     );
-    expect(headingOf(indexOf('compare', 'topics'))).toBe(
-      beats[indexOf('compare', 'topics')]!.caption,
+    expect(headingOf(indexOf('promises', 'decisions'))).toBe(
+      beats[indexOf('promises', 'decisions')]!.caption,
     );
     expect(headingOf(0)).toBeUndefined();
   });

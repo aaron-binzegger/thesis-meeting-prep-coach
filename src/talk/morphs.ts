@@ -5,7 +5,7 @@
  */
 import { APP } from './scene/demo.ts';
 import { zoomOutCss } from './scene/promptSheet.ts';
-import { totalName, wallColumnName } from './scene/layout.ts';
+import { CHAT_GROW_ORIGIN, totalName, wallColumnName } from './scene/layout.ts';
 import type { Rect } from './stage.ts';
 import { promptVersionOf } from './beats.ts';
 import type { Beat } from './talk-content.ts';
@@ -47,6 +47,23 @@ export function transitionCss(from: Beat, to: Beat, ctx: { noteField: Rect | nul
       : '30% 90%';
     css.push(enter('app', 'morph-grow', 220, origin));
     css.push('::view-transition-group(note) { z-index: 2; }');
+  }
+
+  // Demo → chat (revision 2, stage 2): the app shrinks into the input field, the chat
+  // window grows around it.
+  if (from.station === 'demo' && to.station === 'chat') {
+    css.push(enter('chat', 'morph-grow', 220, CHAT_GROW_ORIGIN));
+    css.push('::view-transition-group(app) { z-index: 2; }');
+  }
+
+  // Chat: on send, the input field shrinks to one line; its box stretches, nothing overflows.
+  if (
+    from.station === 'chat' &&
+    to.station === 'chat' &&
+    (from.ref === 'input') !== (to.ref === 'input')
+  ) {
+    css.push(`
+::view-transition-old(chat-input), ::view-transition-new(chat-input) { height: 100%; }`);
   }
 
   // Versions: the promise marks that change flip, one after the other.

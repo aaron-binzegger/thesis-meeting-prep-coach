@@ -1,8 +1,8 @@
 import { headingOf } from '../beats.ts';
+import { ChatScene } from './ChatScene.tsx';
 import { LimitsScene } from './LimitsScene.tsx';
 import { DemoScene, EndingScene, TitleScene } from './NoteScenes.tsx';
 import { Heading } from './Obj.tsx';
-import { BaselineOrigin, SheetsScene } from './SheetsScene.tsx';
 import type { SceneProps } from './types.ts';
 import { VersionsScene } from './VersionsScene.tsx';
 import { WallScene } from './WallScene.tsx';
@@ -10,7 +10,6 @@ import { WallScene } from './WallScene.tsx';
 /** Beats whose layout carries a heading in the fixed heading slot. */
 function hasHeading({ beat }: SceneProps): boolean {
   switch (beat.station) {
-    case 'compare':
     case 'versions':
     case 'wall':
       return true;
@@ -32,15 +31,10 @@ export function Scene(props: SceneProps) {
       case 'title':
         return <TitleScene />;
       case 'demo':
-        return (
-          <>
-            <DemoScene {...props} />
-            {beat.ref === 'mia' && <BaselineOrigin />}
-          </>
-        );
-      case 'compare':
+        return <DemoScene {...props} />;
+      case 'chat':
       case 'promises':
-        return <SheetsScene {...props} />;
+        return <ChatScene {...props} />;
       case 'versions':
         return <VersionsScene {...props} />;
       case 'wall':

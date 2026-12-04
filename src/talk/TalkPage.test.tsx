@@ -72,6 +72,32 @@ describe('talk mode', () => {
     unmount();
   });
 
+  it('completes the chat stream on a quick second click and never skips the topics', () => {
+    const start = beats.findIndex((b) => b.id === 'chat-input');
+    const { container, unmount } = renderAt(`/talk?beat=${start}&motion=full`, <TalkPage />);
+    press('PageDown');
+    expect(container.querySelector('[data-beat-id]')).toHaveAttribute(
+      'data-beat-id',
+      'chat-stream',
+    );
+    expect(container.querySelector('[data-chat-answer]')).toHaveAttribute('data-streaming', 'true');
+    press('PageDown');
+    expect(container.querySelector('[data-beat-id]')).toHaveAttribute(
+      'data-beat-id',
+      'chat-stream',
+    );
+    expect(container.querySelector('[data-chat-answer]')).toHaveAttribute(
+      'data-streaming',
+      'false',
+    );
+    press('PageDown');
+    expect(container.querySelector('[data-beat-id]')).toHaveAttribute(
+      'data-beat-id',
+      'chat-topics',
+    );
+    unmount();
+  });
+
   it('respects reduced motion with a cross-fade instead of a flight', () => {
     const { container, unmount } = renderAt('/talk?motion=reduce', <TalkPage />);
     expect(container.querySelector('[data-motion]')).toHaveAttribute('data-motion', 'reduce');

@@ -8,7 +8,8 @@
  * frame times (requestAnimationFrame) while each View Transition animates (after the
  * snapshots are taken, which costs one frame before anything moves), and prints one
  * line per transition: the median over several walks of the average fps and the worst
- * frame. Exits with code 1 if any transition's median is below 55 fps. Use --headed on
+ * frame. The chat answer streaming in (revision 2, stage 2) is measured as an extra line.
+ * Exits with code 1 if any transition's median is below 55 fps. Use --headed on
  * the presentation laptop: headless Chrome renders without the GPU. `--trace` also writes a Chrome performance trace.
  */
 import { spawn } from 'node:child_process';
@@ -132,11 +133,47 @@ try {
         frames: gaps.length,
         gaps,
       });
+      // Chat window: measure the answer streaming in, and let it finish (a click during the
+      // stream would only complete it).
+      if (to === 'chat-stream') {
+        const stream = await page.evaluate(
+          () =>
+            new Promise((resolve) => {
+              const frames = [];
+              const t0 = performance.now();
+              let seen = false;
+              const tick = (t) => {
+                const on = document.documentElement.hasAttribute('data-chat-streaming');
+                if (on) {
+                  seen = true;
+                  frames.push(t);
+                }
+                if ((seen && !on) || (!seen && performance.now() - t0 > 3000))
+                  return resolve(frames);
+                requestAnimationFrame(tick);
+              };
+              requestAnimationFrame(tick);
+            }),
+        );
+        const sgaps = stream.slice(1).map((t, k) => t - stream[k]);
+        const stotal = stream.at(-1) - stream[0];
+        (results[i + 0.5] ??= { label: 'chat-stream (answer streaming)', runs: [] }).runs.push({
+          fps: sgaps.length ? (sgaps.length / stotal) * 1000 : 0,
+          worst: Math.max(0, ...sgaps),
+          long: sgaps.filter((g) => g > 20).length,
+          frames: sgaps.length,
+          gaps: sgaps,
+        });
+      }
       await page.waitForTimeout(250);
     }
   }
   const median = (xs) => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)];
-  for (const r of results.filter(Boolean)) {
+  const ordered = Object.keys(results)
+    .map(Number)
+    .sort((a, b) => a - b)
+    .map((k) => results[k]);
+  for (const r of ordered) {
     const fps = median(r.runs.map((x) => x.fps));
     const worst = median(r.runs.map((x) => x.worst));
     const ok = fps >= MIN_FPS;

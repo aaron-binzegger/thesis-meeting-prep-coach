@@ -40,7 +40,6 @@
 }
 
 .paper,
-.paperSheet,
 .promptSheet,
 .promiseCard,
 .limitCard,
@@ -52,22 +51,6 @@
     0 1px 0 var(--paper-edge),
     0 18px 40px -22px rgb(27 36 64 / 30%),
     0 3px 8px rgb(27 36 64 / 7%);
-}
-
-.tag {
-  position: absolute;
-  top: -24px;
-  left: 40px;
-  z-index: 1;
-  display: inline-flex;
-  padding: 6px 18px;
-  font-family: var(--font-sans);
-  font-size: 28px;
-  font-weight: 700;
-  color: var(--ink);
-  background: var(--paper);
-  border: 2px solid var(--ink);
-  border-radius: var(--radius-pill);
 }
 
 .quote {
@@ -261,14 +244,6 @@
 
 /* The prep sheet (app component), cropped at a section boundary -------------- */
 
-.sheetCrop {
-  position: relative;
-}
-
-.sheetCrop * {
-  animation: none !important;
-}
-
 .sheetHalves {
   display: flex;
   align-items: flex-start;
@@ -284,81 +259,180 @@
   transform-origin: top left;
 }
 
-.sheetMore {
-  margin: 4px 0 0;
-  font-family: var(--font-serif);
+/* Chat window (revision 2, stage 2) ------------------------------------------ */
+
+.chatWindow {
+  overflow: hidden;
+  font-family: var(--font-sans);
+  font-size: 28px;
+  line-height: 1.5;
+  color: var(--ink);
+  background: var(--paper);
+  border-radius: var(--radius-panel);
+  box-shadow:
+    0 1px 0 var(--paper-edge),
+    0 18px 40px -22px rgb(27 36 64 / 30%),
+    0 3px 8px rgb(27 36 64 / 7%);
+}
+
+.chatHeader {
+  position: absolute;
+  inset: 0 0 auto;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 88px;
+  margin: 0;
+  font-weight: 700;
+  border-bottom: 2px solid var(--ruling);
+}
+
+.chatViewport {
+  position: absolute;
+  right: 0;
+  left: 0;
+  overflow: hidden;
+}
+
+/* The message list scrolls by transform only. */
+.chatContent {
+  position: relative;
+  margin: 0 auto;
+  padding: 32px 0 48px;
+  will-change: transform;
+}
+
+.chatBubble,
+.chatPrompt {
+  box-sizing: border-box;
+  width: fit-content;
+  padding: 20px 28px;
+  border-radius: 28px;
+}
+
+.chatBubble {
+  margin: 0 0 40px auto;
+  background: #eef0f5;
+}
+
+/* Same width in the input field and in the bubble: the text keeps its line breaks. */
+.chatPromptText {
+  flex: none;
+  width: 1040px;
+  max-width: none;
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+.chatAnswer p {
+  max-width: none;
+  margin: 0 0 0.75em;
+}
+
+.chatAnswer .chatH1 {
   font-size: 40px;
-  line-height: 1;
-  text-align: center;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.chatList {
+  margin: 0 0 0.75em;
+  padding-left: 1.4em;
+}
+
+.chatList li {
+  margin: 0 0 0.3em;
+}
+
+/* Streaming: words (and the block they open) appear one by one, without new layout. */
+.chatAnswer[data-streaming='true'] [data-w]:not([data-on]),
+.chatAnswer[data-streaming='true'] [data-first]:not([data-on]) {
+  visibility: hidden;
+}
+
+/* The red marker on the three invented topics (scaleX, staggered). */
+.chatTopic {
+  position: relative;
+  isolation: isolate;
+}
+
+.chatTopic::before {
+  position: absolute;
+  inset: -2px -14px -2px -48px;
+  z-index: -1;
+  content: '';
+  background: #fbeceb;
+  box-shadow: inset 6px 0 0 var(--must);
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+
+.chatTopic[data-marked='true'] {
+  color: var(--must);
+}
+
+.chatTopic[data-marked='true']::before {
+  transform: scaleX(1);
+}
+
+.chatWindow[data-animate='true'] .chatTopic[data-marked='true'] {
+  transition: color 0s linear calc(var(--mark-delay) + var(--i) * var(--mark-stagger));
+}
+
+.chatWindow[data-animate='true'] .chatTopic[data-marked='true']::before {
+  transition: transform var(--mark-ms) var(--morph-ease)
+    calc(var(--mark-delay) + var(--i) * var(--mark-stagger));
+}
+
+.chatInputBox {
+  position: absolute;
+}
+
+.chatInput {
+  display: flex;
+  gap: 16px;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: 0 18px 0 4px;
+  background: var(--paper);
+  border: 2px solid var(--ruling);
+  border-radius: 28px;
+  box-shadow: 0 6px 18px -10px rgb(27 36 64 / 25%);
+}
+
+.chatPlaceholder {
+  padding: 20px 28px;
   color: var(--ink-muted);
 }
 
-/* Compare: the plain-prompt output ------------------------------------------- */
-
-.paperSheet {
-  padding: 48px 48px 32px;
+.chatSend {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  margin: 15px 0;
+  color: var(--paper);
+  background: var(--ink);
+  border-radius: 50%;
 }
 
-.paperSheet[data-faded='true'] {
+.chatSend[data-sent='true'] {
+  color: var(--ink-muted);
+  background: var(--ruling);
+}
+
+/* Promises: the window fades back, only the three topic lines stay. */
+.chatWindow[data-faded='true'] {
   background: transparent;
   box-shadow: none;
 }
 
-.paperSheet[data-faded='true'] > *,
-.paperSheet[data-faded='true'] .baselineText > :not(.topic) {
+.chatWindow[data-faded='true'] :is(.chatHeader, .chatInput, .chatBubble),
+.chatWindow[data-faded='true'] .chatAnswer > :not([data-topics]) {
   opacity: 0.16;
-}
-
-.paperSheet[data-faded='true'] > :has(.baselineText) {
-  opacity: 1;
-}
-
-.coachWindow {
-  display: flex;
-  justify-content: center;
-}
-
-.baselineText {
-  font-family: var(--font-sans);
-  font-size: calc(var(--fit) * 25px);
-  line-height: 1.5;
-  color: var(--ink);
-}
-
-.baselineText p {
-  margin: 0;
-}
-
-.gap {
-  height: 0.6em;
-}
-
-.cut {
-  color: var(--ink-muted);
-}
-
-.h1 {
-  font-family: var(--font-serif);
-  font-size: 1.5em;
-  font-weight: 600;
-}
-
-.bullet {
-  position: relative;
-  padding-left: 1.2em;
-}
-
-.bullet::before {
-  position: absolute;
-  left: 0.3em;
-  content: '•';
-}
-
-/* The red marker on the three invented topics. */
-.topic[data-marked='true'] {
-  color: var(--must);
-  background: #fbeceb;
-  box-shadow: inset 6px 0 0 var(--must);
 }
 
 /* Promises -------------------------------------------------------------------- */

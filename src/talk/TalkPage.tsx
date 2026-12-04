@@ -4,6 +4,7 @@ import { useSearchParams } from 'react-router-dom';
 import { BEAT_COUNT, getBeat, isCameraMove } from './beats.ts';
 import { CAMERA_MS, FACT_DROP_MS, runCamera, runMorph, type Motion } from './morph.ts';
 import { transitionCss, transitionGroups } from './morphs.ts';
+import { CHAT_TOPICS_MS, isChatScroll } from './scene/chat.ts';
 import { measureNotesField } from './scene/demo.ts';
 import { DemoLayer } from './scene/DemoLayer.tsx';
 import { MotionContext } from './scene/motion.ts';
@@ -94,6 +95,11 @@ export default function TalkPage() {
     if (motion === 'full' && isCameraMove(from, to)) {
       const drop = to.ref === 'R2-drop' && from.ref === 'R2';
       void runCamera(update, { from: from.id, to: to.id, ms: drop ? FACT_DROP_MS : CAMERA_MS });
+      return;
+    }
+    // Chat window, answer ↔ three topics: the live window scrolls and marks by itself.
+    if (motion === 'full' && isChatScroll(from, to)) {
+      void runCamera(update, { from: from.id, to: to.id, ms: CHAT_TOPICS_MS });
       return;
     }
     void runMorph(update, {
@@ -191,7 +197,10 @@ export default function TalkPage() {
         <div className={styles.stage} style={stageStyle}>
           <DemoLayer
             shown={shownBeat.station === 'demo'}
-            warm={shownBeat.station === 'title' || shownBeat.station === 'compare'}
+            warm={
+              shownBeat.station === 'title' ||
+              (shownBeat.station === 'chat' && shownBeat.ref === 'input')
+            }
             current={shownBeat.station === 'demo' ? shownBeat.ref : undefined}
             fit={fit}
             resetKey={resetKey}

@@ -44,6 +44,18 @@ export function promiseCard(i: number): Box {
   return { x: RIGHT_SHEET.x, y: CONTENT_TOP + i * (h + gap), w: RIGHT_SHEET.w, h };
 }
 
+// ── Chat window (revision 2, stage 2) ──────────────────────────────────────
+
+/** The chat window takes the place of the live app; the app shrinks into its input field. */
+export const CHAT_WINDOW: Box = { x: 96, y: 40, w: 1728, h: 1000 };
+/** Inside the window: header bar, the column of messages, the message area above the input. */
+export const CHAT_HEADER_H = 88;
+export const CHAT_COLUMN_W = 1200;
+export const CHAT_VIEWPORT: Box = { x: 0, y: CHAT_HEADER_H, w: CHAT_WINDOW.w, h: 766 };
+export const CHAT_INPUT_BOTTOM = 40;
+/** Where the window grows from (the input field, in % of the window). */
+export const CHAT_GROW_ORIGIN = '50% 68%';
+
 // ── Prompt design: one prompt sheet (revision 2, stage 1) ──────────────────
 
 /** Timeline across the top: Baseline · R1 · R2 · R3 · R3.1. */

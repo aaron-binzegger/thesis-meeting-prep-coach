@@ -42,7 +42,8 @@ describe('the morph chain (talk spec revision 1, section 3)', () => {
       const dupes = names.filter((n, k) => names.indexOf(n) !== k);
       expect(dupes, beats[i]!.id).toEqual([]);
     });
-  });
+    // Renders every beat (the chat answer word by word): slow in jsdom.
+  }, 30000);
 
   it('carries at least one object from every beat into the next one', () => {
     for (let i = 0; i + 1 < beats.length; i++) {
@@ -51,18 +52,25 @@ describe('the morph chain (talk spec revision 1, section 3)', () => {
       const shared = [...b.names].filter((n) => a.includes(n));
       expect(shared.length, `${beats[i]!.id} → ${beats[i + 1]!.id}`).toBeGreaterThan(0);
     }
-  });
+  }, 30000);
 
   it('follows the object story', () => {
     const at = (id: string) => namesAt(beats.findIndex((b) => b.id === id));
     // Note → app input.
     expect(at('demo-luca').solid).toContain('note');
-    // Sheet → two sheets: the baseline grows out of the app sheet.
-    expect(at('demo-mia').names).toContain('baseline');
-    expect(at('compare').solid).toEqual(expect.arrayContaining(['app', 'baseline']));
+    // App → chat input: the app shrinks into the input field, the prompt moves up as the
+    // message, the window stays.
+    expect(at('chat-input').solid).toEqual(
+      expect.arrayContaining(['app', 'chat', 'chat-input', 'chat-prompt']),
+    );
+    expect(at('chat-stream').solid).toEqual(expect.arrayContaining(['chat', 'chat-prompt']));
+    expect(at('chat-stream').names).not.toContain('app');
     // Three red topics → three promise cards → three marks on the version card.
-    expect(at('compare-topics').solid).toEqual(
-      expect.arrayContaining(['promise-1', 'promise-2', 'promise-3']),
+    expect(at('chat-topics').solid).toEqual(
+      expect.arrayContaining(['chat', 'promise-1', 'promise-2', 'promise-3']),
+    );
+    expect(at('promise-rules').solid).toEqual(
+      expect.arrayContaining(['chat', 'promise-1', 'promise-2', 'promise-3']),
     );
     expect(at('version-baseline').solid).toEqual(
       expect.arrayContaining(['promise-1', 'promise-2', 'promise-3', 'card']),
