@@ -1,4 +1,5 @@
 import { beats, sections, type Beat, type Section, type StationId } from './talk-content.ts';
+import { versionOrder, type VersionId } from './talk-data.ts';
 
 export const BEAT_COUNT = beats.length;
 
@@ -53,4 +54,42 @@ export function captionOf(station: StationId, ref: string): string | undefined {
 
 export function wordCount(text: string): number {
   return text.split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
+}
+
+/**
+ * The heading on screen at a beat: its own caption, or the last caption of its station
+ * (so the heading stays put while a station builds up).
+ */
+export function headingOf(index: number): string | undefined {
+  const beat = getBeat(index);
+  for (let i = clampBeat(index); i >= 0; i--) {
+    const b = beats[i]!;
+    if (b.station !== beat.station) break;
+    if (b.caption) return b.caption;
+  }
+  return undefined;
+}
+
+/** True when `ref` of `station` has been reached at beat `index` (within that station). */
+export function reachedAt(index: number, station: StationId, ref: string): boolean {
+  return stationView(station, index).reached(ref);
+}
+
+/**
+ * The prompt version a beat of the versions station shows: its ref up to the first "-"
+ * ("R3.1-zoom" → "R3.1").
+ */
+export function promptVersionOf(beat: Beat): VersionId {
+  const version = beat.ref.split('-')[0] as VersionId;
+  if (!versionOrder.includes(version)) throw new Error(`No prompt version in ref ${beat.ref}`);
+  return version;
+}
+
+/** Same version on both beats: the sheet stays, only the camera moves (no morph). */
+export function isCameraMove(from: Beat, to: Beat): boolean {
+  return (
+    from.station === 'versions' &&
+    to.station === 'versions' &&
+    promptVersionOf(from) === promptVersionOf(to)
+  );
 }

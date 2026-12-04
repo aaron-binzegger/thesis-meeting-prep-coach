@@ -1,6 +1,10 @@
-/* Talk mode: the desk, the viewport and the camera-driven world. */
+/* Talk mode: the desk and the flat 1920 × 1080 stage, scaled once to the screen. */
 
 .root {
+  /* Pass / Fail on the wall: deep green and red, always with an icon and a word. */
+  --talk-pass: #1e6a48;
+  --talk-pass-tint: #e3f1e8;
+  --talk-fail-tint: #fbeceb;
   position: fixed;
   inset: 0;
   overflow: hidden;
@@ -8,24 +12,19 @@
   outline: none;
 }
 
-.viewport {
-  position: absolute;
-  inset: 0;
-  perspective-origin: 50% 50%;
-  transition: opacity 240ms ease;
-}
-
-.viewport[data-fading='true'] {
-  opacity: 0;
-}
-
-.world {
+.stage {
   position: absolute;
   top: 50%;
   left: 50%;
-  width: 0;
-  height: 0;
-  transform-style: preserve-3d;
+  transform-origin: 50% 50%;
+}
+
+.scene {
+  position: absolute;
+  inset: 0;
+
+  /* The layouts lie over the live app: clicks and scrolling must reach the app. */
+  pointer-events: none;
 }
 
 .black {
@@ -51,27 +50,9 @@
   white-space: nowrap;
 }
 
-/*
- * Reduced motion: no flights and no movement, only cross-fades. The global
- * prefers-reduced-motion rule cuts every transition to 0.01ms, so the fades get
- * their length back here (opacity only, nothing moves).
- */
-.root[data-motion='reduce'] *,
-.root[data-motion='reduce'] *::before,
-.root[data-motion='reduce'] *::after {
-  transition-property: opacity !important;
-  transition-duration: 450ms !important;
-  animation: none !important;
-}
-
-.root[data-motion='reduce'] .viewport {
-  transition-duration: 240ms !important;
-}
-
 /* Export: every beat in its final state at once. */
 .root[data-motion='none'] *,
 .root[data-motion='none'] *::before,
 .root[data-motion='none'] *::after {
-  transition: none !important;
   animation: none !important;
 }

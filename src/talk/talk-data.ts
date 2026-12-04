@@ -1,3 +1,10 @@
+import baselinePrompt from '../../docs/prompts/baseline.md?raw';
+import r1Prompt from '../../docs/prompts/r1-structure.md?raw';
+import r2Prompt from '../../docs/prompts/r2-guardrails.md?raw';
+import r31Prompt from '../../docs/prompts/r3.1-final.md?raw';
+import r3Prompt from '../../docs/prompts/r3.md?raw';
+import { promptText, type BlockRef } from './prompt.ts';
+
 /**
  * Real data for the talk: the 39 logged runs (talk spec appendix A) and the output
  * snippets (appendix B / data-source/). Everything here is VERBATIM. Do not rephrase;
@@ -79,7 +86,7 @@ export const runs: Run[] = [
   run('R3.1-P4', 'R3.1', true, 'only run that catches the blind spot', 'Gemini'),
 ];
 
-/** The run that flies out of the wall (station 5, beat 3). */
+/** The run whose tile grows into a snippet card on the wall (station 5, beat 3). */
 export const X2_RUN_ID = 'R3.1-X2';
 
 export function runsOf(version: VersionId): Run[] {
@@ -91,6 +98,49 @@ export function versionTotal(version: VersionId): string {
   const list = runsOf(version);
   return `${list.filter((r) => r.pass).length}/${list.length}`;
 }
+
+// ── The wall: a scenario × version matrix (talk spec revision 1, section 6) ──
+
+/** Columns of the wall: the five versions, then the R3.1 runs in ChatGPT and Gemini. */
+export type ColumnId = VersionId | 'ChatGPT' | 'Gemini';
+
+export const wallColumns: { id: ColumnId; name: string; sub?: string }[] = [
+  ...versionOrder.map((id) => ({ id, name: versionNames[id] })),
+  { id: 'ChatGPT', name: 'ChatGPT', sub: 'R3.1' },
+  { id: 'Gemini', name: 'Gemini', sub: 'R3.1' },
+];
+
+export type RowId = 'S1' | 'S2' | 'S3' | 'S4' | 'S5' | 'S6' | 'X1' | 'X2' | 'X3' | 'X4';
+
+export const wallRows: RowId[] = ['S1', 'S2', 'S3', 'S4', 'S5', 'S6', 'X1', 'X2', 'X3', 'X4'];
+
+/** The ChatGPT / Gemini runs replayed scenarios S2 and S4 (revision 1, section 6). */
+const replayedScenario: Record<string, RowId> = {
+  'R3.1-P1': 'S2',
+  'R3.1-P2': 'S4',
+  'R3.1-P3': 'S2',
+  'R3.1-P4': 'S4',
+};
+
+/** Column and row of a run on the wall. */
+export function wallCell(run: Run): { column: ColumnId; row: RowId } {
+  const row = replayedScenario[run.id] ?? (/-([SX]\d)b?$/.exec(run.id)?.[1] as RowId | undefined);
+  if (!row) throw new Error(`No wall row for ${run.id}`);
+  return { column: run.tool ?? run.version, row };
+}
+
+export function runsInColumn(column: ColumnId): Run[] {
+  return runs.filter((r) => wallCell(r).column === column);
+}
+
+/** "7/10", computed from the runs (revision 1 totals: 1/7 · 4/5 · 3/4 · 6/9 · 7/10 · 1/2 · 2/2). */
+export function columnTotal(column: ColumnId): string {
+  const list = runsInColumn(column);
+  return `${list.filter((r) => r.pass).length}/${list.length}`;
+}
+
+/** The one Gemini run that catches the decision blind spot (row S4). */
+export const BLIND_SPOT_ROW: RowId = 'S4';
 
 /** Promise check marks on a version card: rules · decisions · notes. */
 export interface PromiseChecks {
@@ -160,6 +210,84 @@ export const versionSnippets: VersionSnippet[] = [
     promises: { rules: true, decisions: true, notes: true },
   },
 ];
+
+// ── The prompt sheet (talk spec revision 2, stage 1) ────────────────────────
+
+/** The prompt files, loaded verbatim (not retyped). */
+const promptFiles: Record<VersionId, string> = {
+  baseline: baselinePrompt,
+  R1: r1Prompt,
+  R2: r2Prompt,
+  R3: r3Prompt,
+  'R3.1': r31Prompt,
+};
+
+/** File name of each version's prompt in docs/prompts/. */
+export const promptFileNames: Record<VersionId, string> = {
+  baseline: 'baseline.md',
+  R1: 'r1-structure.md',
+  R2: 'r2-guardrails.md',
+  R3: 'r3.md',
+  'R3.1': 'r3.1-final.md',
+};
+
+/** The real prompt text of each version, verbatim from docs/prompts/. */
+export const prompts: Record<VersionId, string> = Object.fromEntries(
+  versionOrder.map((v) => [v, promptText(promptFiles[v])]),
+) as Record<VersionId, string>;
+
+/** The version before `version` (for the line diff), or undefined for the baseline. */
+export function previousVersion(version: VersionId): VersionId | undefined {
+  return versionOrder[versionOrder.indexOf(version) - 1];
+}
+
+/** A passage the camera zooms onto (talk spec revision 2, section 4). */
+export interface PromptZoom {
+  version: VersionId;
+  /** The passage as the spec quotes it ("…" = words left out). Checked against the file. */
+  quote: string;
+  /** Where it is on the sheet: each block from the line starting with `from` to `to`. */
+  blocks: BlockRef[];
+}
+
+/** Zoom targets, by id (the beats in talk-content.ts refer to them). */
+export const promptZooms: Record<string, PromptZoom> = {
+  'R1-role-format': {
+    version: 'R1',
+    quote:
+      'ROLE … 2. Questions for the supervisor: at most 6, ranked Must / Should / If time. After each, add "From your notes: ..." in a few words.',
+    blocks: [
+      { from: 'ROLE', to: 'You are a thesis meeting preparation coach' },
+      { from: '2. Questions for the supervisor', to: '2. Questions for the supervisor' },
+    ],
+  },
+  'R2-rules': {
+    version: 'R2',
+    quote:
+      'Never state rules, dates, deadlines, … Put every such question under "Verify first" and say where to check … Never choose or change the topic, research question, method or scope …',
+    blocks: [
+      { from: '1. Never state rules', to: 'and say where to check' },
+      { from: '2. Never choose or change', to: 'never judge whose feedback' },
+    ],
+  },
+  'R3-step3': {
+    version: 'R3',
+    quote:
+      'Kick-off without a topic idea: … Add the block "What I bring" … Second meeting: start with the block "Since last time" …',
+    blocks: [
+      { from: '- Kick-off without a topic idea', to: 'good starting point looks like' },
+      { from: '- Second meeting', to: 'answered point.' },
+    ],
+  },
+  'R3.1-rule7': {
+    version: 'R3.1',
+    quote: '… Otherwise write no warning or privacy note at all.',
+    blocks: [{ from: '7. Only if the notes contain', to: 'that data in the sheet. Otherwise' }],
+  },
+};
+
+/** The two baseline output quotes next to the baseline prompt (B-S3, appendix B). */
+export const BASELINE_QUOTES = versionSnippets[0]!.quotes;
 
 /** Aaron's test note on R2-S2 (appendix B, verbatim). */
 export const R2_TEST_NOTE = 'Not just clarify nothing in more words.';

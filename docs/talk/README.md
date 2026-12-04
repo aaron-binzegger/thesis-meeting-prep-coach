@@ -1,9 +1,43 @@
 # Talk mode
 
-The final talk (7 min + 2 min Q&A) runs inside the app: one 2.5D canvas, a camera that
-glides from station to station, and the live demo as one of the stations. Spec:
-[Talk Spec – Presentation Mode](./Talk%20Spec%20-%20Presentation%20Mode.md). Speaking guide:
-[script.md](./script.md).
+The final talk (7 min + 2 min Q&A) runs inside the app. Every beat is one flat, straight
+layout; between beats the same objects stay and morph (move, resize, change content),
+like PowerPoint's Morph. The live demo is one of the beats. Spec:
+[Talk Spec – Presentation Mode](./Talk%20Spec%20-%20Presentation%20Mode.md) and
+[Revision 1 (Morph)](./Talk%20Spec%20-%20Revision%201%20%28Morph%29.md), and for the prompt
+design part [Revision 2 · Stage 1 (Prompt evolution)](./Talk%20Spec%20-%20Revision%202%20Stage%201%20%28Prompt%20Evolution%29.md). Speaking guide:
+[script.md](./script.md). Runs in current Chrome or Edge.
+
+## How the morph works
+
+Only the current beat is in the page. Objects that live on in the next beat carry the same
+_morph name_ in both layouts, and the browser's View Transitions move and resize them and
+cross-fade their content (transform and opacity only, on snapshots). New objects grow out
+of an invisible stand-in where they come from, so nothing appears from nowhere.
+
+- Layouts per beat: `src/talk/scene/` (positions in `layout.ts`, one 1920 × 1080 grid).
+- The morph chain and the extra choreography per transition (flips, staggers, the app
+  growing around the note): `src/talk/morphs.ts`.
+- One duration and easing for the whole talk: `src/talk/talk-morph.css`.
+
+## The prompt sheet (prompt design part)
+
+The five versions show the **real prompt** of each version, loaded verbatim from
+`docs/prompts/*.md` (never retyped). The baseline is readable in full; from R1 on the
+whole prompt is shown small, so the audience sees it grow, and lines that are new against
+the previous version carry a light marker (line diff). Per click the camera zooms onto the
+passage Aaron talks about, the rest dims, and the next version starts from the full view.
+
+- Beats, cues and captions: the `versions` beats in `src/talk/talk-content.ts`.
+- **Merge switch:** `promptDesign.mergeFullViews` in the same file. `false` = 11 clicks;
+  `true` = 8 clicks: the full views of R1, R3 and R3.1 are held for `holdMs`, then the
+  camera zooms in by itself. Decide after the rehearsal.
+- Zoom targets (verbatim quotes and where they are): `promptZooms` in
+  `src/talk/talk-data.ts`. A test checks every quote against the prompt files and that
+  each zoom is at least 18 px on a 1280 × 720 screen.
+- Zooms within a version are CSS transitions of the live sheet (transform and opacity);
+  between versions the View Transition morphs the sheet. The text is laid out at its
+  zoomed size and scaled down for the full view, so it stays sharp.
 
 ## Start the talk
 
@@ -71,10 +105,22 @@ Options: `node scripts/export-talk.mjs --sizes=1920x1080,1280x720 --no-pdf`. Set
 `TALK_BROWSER=chrome` (or a path to a browser executable) to pick the browser.
 Open the PDF full screen if the live talk fails.
 
+## Frame rate
+
+```sh
+npm run build
+node scripts/talk-fps.mjs --headed
+```
+
+Walks through the talk three times in Edge or Chrome and prints the median frame rate of
+every transition (measured from the first animated frame). Anything below 55 fps is marked
+`SLOW`. Run it on the presentation laptop, plugged in, with `--headed` (headless Chrome
+renders without the GPU). `--trace=trace.json` also saves a Chrome performance trace.
+
 ## Reduced motion
 
 With _Reduce motion_ turned on in the operating system (`prefers-reduced-motion`), the
-camera cross-fades between stations instead of flying, and nothing moves on screen. To
+stage cross-fades between beats and nothing moves. To
 rehearse it without changing the system setting, add `&motion=reduce` to the talk URL.
 
 ## On-site checklist

@@ -1,15 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import { indexOf, stationView, wordCount } from './beats.ts';
-import {
-  beatCameras,
-  cameraTransform,
-  flightDuration,
-  interpolateCamera,
-  stationCenter,
-  versionOrderRefs,
-} from './camera.ts';
+import { headingOf, indexOf, stationView, wordCount } from './beats.ts';
 import { clockState, formatClock } from './clock.ts';
-import { beats, labels, sections, TALK_SECONDS, type StationId } from './talk-content.ts';
+import {
+  beats,
+  labels,
+  sections,
+  TALK_SECONDS,
+  wallRowLabels,
+  type StationId,
+} from './talk-content.ts';
+import { promptVersionOf } from './beats.ts';
+import { mergeFullViews, promptDesign, unmergedBeats } from './talk-content.ts';
+import { promptZooms, versionOrder, wallRows } from './talk-data.ts';
 
 import contentSource from './talk-content.ts?raw';
 
@@ -20,6 +22,7 @@ describe('talk content (talk spec section 6)', () => {
     const texts = [
       ...beats.flatMap((b) => (b.caption ? [b.caption] : [])),
       ...Object.values(labels),
+      ...wallRowLabels.map((r) => r.text),
     ];
     texts.forEach((text) => expect(wordCount(text), text).toBeLessThanOrEqual(6));
   });
@@ -27,8 +30,10 @@ describe('talk content (talk spec section 6)', () => {
   it('marks every station text and speaker note as a draft', () => {
     const drafts = contentSource.split(DRAFT).length - 1;
     const captions = beats.filter((b) => b.caption).length;
-    // One marker per caption, one per notes block, one per label (except the spec-given one).
-    expect(drafts).toBeGreaterThanOrEqual(captions + beats.length + Object.keys(labels).length - 1);
+    // One marker per caption, notes block, label (except the spec-given one) and row label.
+    expect(drafts).toBeGreaterThanOrEqual(
+      captions + beats.length + Object.keys(labels).length - 1 + wallRowLabels.length,
+    );
     beats.forEach((b) => expect(b.notes.startsWith('DRAFT'), b.id).toBe(true));
   });
 
@@ -61,18 +66,31 @@ describe('talk content (talk spec section 6)', () => {
       ['promises', 'rules'],
       ['promises', 'decisions'],
       ['promises', 'notes'],
-      ...versionOrderRefs.map((r): [StationId, string] => ['versions', r]),
+      ['versions', 'baseline'],
+      ['versions', 'R2'],
+      ['versions', 'R2-drop'],
+      ['versions', 'R2-rules'],
+      ['versions', 'R2-note'],
+      ['versions', 'R1-zoom'],
+      ['versions', 'R3-zoom'],
+      ['versions', 'R3.1-zoom'],
       ['wall', 'turn'],
       ['wall', 'flip'],
       ['wall', 'x2'],
       ['wall', 'peer'],
+      ['limitations', 'row'],
       ['limitations', 'blind-spot'],
       ['limitations', 'number'],
       ['limitations', 'scope'],
+      ['ending', 'note'],
       ['ending', 'unfold'],
       ['ending', 'close'],
     ];
     refs.forEach(([station, ref]) => expect(indexOf(station, ref), ref).toBeGreaterThan(-1));
+  });
+
+  it('labels every row of the wall', () => {
+    expect(wallRowLabels.map((r) => r.id)).toEqual(wallRows);
   });
 
   it('adds up the section targets to the 7:00 talk', () => {
@@ -94,29 +112,15 @@ describe('station views', () => {
   });
 });
 
-describe('camera', () => {
-  it('holds the live demo flat and full-size, so the app is crisp and clickable', () => {
-    beats.forEach((b, i) => {
-      if (b.station !== 'demo') return;
-      expect(beatCameras[i]).toEqual({ ...stationCenter.demo, z: 0, zoom: 1, rx: 0, rz: 0 });
-    });
-  });
-
-  it('starts and ends a flight exactly on the beats and pulls back in between', () => {
-    const a = beatCameras[0]!;
-    const b = beatCameras[indexOf('wall', 'turn')]!;
-    expect(interpolateCamera(a, b, 0)).toEqual(a);
-    const end = interpolateCamera(a, b, 1);
-    expect(end.x).toBeCloseTo(b.x);
-    expect(end.zoom).toBeCloseTo(b.zoom);
-    const mid = interpolateCamera(a, b, 0.5);
-    expect(mid.zoom).toBeLessThan(Math.min(a.zoom, b.zoom));
-    expect(flightDuration(a, b)).toBeGreaterThan(flightDuration(a, a));
-  });
-
-  it('returns to the title spot for the ending', () => {
-    expect(stationCenter.ending).toEqual(stationCenter.title);
-    expect(cameraTransform(beatCameras[0]!, 1)).toContain('translate3d');
+describe('headings', () => {
+  it('keep the last caption of a station until the next one', () => {
+    expect(headingOf(indexOf('limitations', 'blind-spot'))).toBe(
+      headingOf(indexOf('limitations', 'row')),
+    );
+    expect(headingOf(indexOf('compare', 'topics'))).toBe(
+      beats[indexOf('compare', 'topics')]!.caption,
+    );
+    expect(headingOf(0)).toBeUndefined();
   });
 });
 
@@ -133,5 +137,56 @@ describe('presenter clock', () => {
     expect(clockState(1)).toBe('warning');
     expect(clockState(0)).toBe('over');
     expect(clockState(-30)).toBe('over');
+  });
+});
+
+describe('prompt design beats (talk spec revision 2, section 4)', () => {
+  const prompt = unmergedBeats.filter((b) => b.station === 'versions');
+
+  it('has the 11 clicks of the spec, in order, each with a cue for the presenter', () => {
+    expect(prompt.map((b) => b.ref)).toEqual([
+      'baseline',
+      'R1',
+      'R1-zoom',
+      'R2',
+      'R2-drop',
+      'R2-rules',
+      'R2-note',
+      'R3',
+      'R3-zoom',
+      'R3.1',
+      'R3.1-zoom',
+    ]);
+    prompt.forEach((b) => expect(b.cue, b.id).toBeTruthy());
+    expect(prompt.map((b) => b.zoom).filter(Boolean)).toEqual(Object.keys(promptZooms));
+    prompt.forEach((b) => {
+      if (b.zoom) expect(promptZooms[b.zoom]!.version).toBe(promptVersionOf(b));
+    });
+  });
+
+  it('covers every version', () => {
+    versionOrder.forEach((v) =>
+      expect(beats.some((b) => b.station === 'versions' && promptVersionOf(b) === v)).toBe(true),
+    );
+  });
+
+  it('merges the full views of R1, R3 and R3.1 into their zoom when the switch is on', () => {
+    const merged = mergeFullViews(unmergedBeats);
+    expect(unmergedBeats.length - merged.length).toBe(3);
+    const refs = merged.filter((b) => b.station === 'versions').map((b) => b.ref);
+    expect(refs).toEqual([
+      'baseline',
+      'R1-zoom',
+      'R2',
+      'R2-drop',
+      'R2-rules',
+      'R2-note',
+      'R3-zoom',
+      'R3.1-zoom',
+    ]);
+    // The caption of a merged full view moves on to its zoom.
+    const zoom = merged.find((b) => b.ref === 'R3-zoom')!;
+    expect(zoom.caption).toBe(unmergedBeats.find((b) => b.ref === 'R3')!.caption);
+    expect(beats).toEqual(promptDesign.mergeFullViews ? merged : unmergedBeats);
   });
 });

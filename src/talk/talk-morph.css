@@ -1,0 +1,106 @@
+/*
+ * The morph between beats: View Transition pseudo-elements (see morph.ts).
+ * One duration and one easing curve for the whole talk. Only transform and opacity
+ * animate; the browser animates snapshots, the live page stays still.
+ */
+:root {
+  --morph-ms: 700ms;
+  --morph-ease: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+::view-transition-group(*),
+::view-transition-old(*),
+::view-transition-new(*) {
+  animation-duration: var(--morph-ms);
+  animation-timing-function: var(--morph-ease);
+}
+
+/* Groups named only in the transitions that move them (morphs.ts transitionGroups). */
+html[data-morph-groups~='wcol'] [data-morph-group='wcol'],
+html[data-morph-groups~='app'] [data-morph-group='app'] {
+  view-transition-name: var(--morph-name);
+}
+
+/* Text that changes in place: the old words leave before the new ones come, no overlap. */
+::view-transition-old(heading),
+::view-transition-old(closing) {
+  animation-name: morph-out-early;
+  mix-blend-mode: normal;
+}
+
+::view-transition-new(heading),
+::view-transition-new(closing) {
+  animation-name: morph-in-late;
+  mix-blend-mode: normal;
+}
+
+@keyframes morph-out-early {
+  45%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes morph-in-late {
+  0%,
+  40% {
+    opacity: 0;
+  }
+}
+
+/* Unnamed things (the desk, row labels, ...) cross-fade with the rest of the page. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 500ms;
+}
+
+/* Reduced motion: nothing is named, the whole stage cross-fades calmly. */
+html[data-morph-motion='reduce']::view-transition-old(root),
+html[data-morph-motion='reduce']::view-transition-new(root) {
+  animation-duration: 450ms;
+  animation-timing-function: ease;
+}
+
+@keyframes morph-flip-out {
+  to {
+    transform: scaleY(0);
+  }
+}
+
+@keyframes morph-flip-in {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@keyframes morph-flipx-out {
+  to {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes morph-flipx-in {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes morph-grow {
+  from {
+    opacity: 0;
+    transform: scale(0.06);
+  }
+}
+
+@keyframes morph-grow-x {
+  from {
+    opacity: 0;
+    transform: scaleX(0);
+  }
+}
+
+@keyframes morph-fade-in {
+  from {
+    opacity: 0;
+  }
+}

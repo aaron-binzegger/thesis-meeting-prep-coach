@@ -126,6 +126,7 @@ export default function PresenterPage() {
             <p className={styles.speaker} data-speaker={current.speaker}>
               Speaker: <strong>{current.speaker}</strong>
             </p>
+            {current.cue && <p className={styles.cue}>Cue: “{current.cue}”</p>}
             {current.caption && <p className={styles.caption}>On screen: “{current.caption}”</p>}
             <div className={styles.notes} aria-label="Speaker notes">
               {current.notes.split('\n').map((line) => (

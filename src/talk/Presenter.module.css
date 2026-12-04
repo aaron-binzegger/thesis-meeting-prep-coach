@@ -94,6 +94,16 @@
   background: var(--tint);
 }
 
+.cue {
+  margin: 12px 0 0;
+  padding: 10px 14px;
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.4;
+  background: var(--highlighter);
+  border-radius: 6px;
+}
+
 .caption {
   margin: 12px 0 0;
   font-size: var(--step-0);

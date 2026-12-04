@@ -3,8 +3,12 @@ import { getScenario, getSheet } from '../data/index.ts';
 import {
   B_S2_INVENTED_TOPICS,
   BLIND_SPOT,
+  columnTotal,
   R2_TEST_NOTE,
   runs,
+  wallCell,
+  wallColumns,
+  wallRows,
   THREAD_SCENARIO_ID,
   versionOrder,
   versionSnippets,
@@ -13,7 +17,10 @@ import {
   type Run,
 } from './talk-data.ts';
 
+import { findBlock, normalise, promptLines, quotedVerbatim } from './prompt.ts';
+import { prompts, promptFileNames, promptZooms, previousVersion } from './talk-data.ts';
 import spec from '../../docs/talk/Talk Spec - Presentation Mode.md?raw';
+import revision from '../../docs/talk/Talk Spec - Revision 1 (Morph).md?raw';
 
 const sources = import.meta.glob<string>('../../data-source/{coach,baseline}/*.md', {
   eager: true,
@@ -63,6 +70,51 @@ describe('wall data (talk spec appendix A)', () => {
 
   it('has unique run ids', () => {
     expect(new Set(runs.map((r) => r.id)).size).toBe(runs.length);
+  });
+});
+
+describe('wall matrix (talk spec revision 1, section 6)', () => {
+  const table = revision
+    .slice(revision.indexOf('## 6.'), revision.indexOf('**Details:**'))
+    .split('\n')
+    .filter((line) => line.startsWith('|'))
+    .map((line) =>
+      line
+        .split('|')
+        .slice(1, -1)
+        .map((cell) => cell.replace(/\*\*/g, '').trim()),
+    );
+
+  it('places every run in the same cell, with the same result, as the table', () => {
+    const header = table[0]!;
+    const columns = header.slice(1).map((h) => h.replace(/ \(R3\.1\)$/, ''));
+    expect(columns).toEqual(wallColumns.map((c) => (c.id === 'baseline' ? 'Baseline' : c.id)));
+    const placed: string[] = [];
+    table
+      .filter((row) => /^[SX]\d/.test(row[0]!))
+      .forEach((row) => {
+        const rowId = row[0]!.slice(0, 2);
+        row.slice(1).forEach((cell, c) => {
+          const expected = [...cell.matchAll(/(\S+) ([✓✗])/g)].map((m) => `${m[1]} ${m[2]}`);
+          const actual = runs
+            .filter((r) => {
+              const at = wallCell(r);
+              return at.row === rowId && at.column === wallColumns[c]!.id;
+            })
+            .map((r) => `${r.id} ${r.pass ? '✓' : '✗'}`);
+          expect(actual, `${rowId} × ${columns[c]}`).toEqual(expected);
+          placed.push(...actual);
+        });
+      });
+    expect(placed).toHaveLength(39);
+    expect(table.filter((row) => /^[SX]\d/.test(row[0]!)).map((r) => r[0]!.slice(0, 2))).toEqual(
+      wallRows,
+    );
+  });
+
+  it('matches the column totals of the table', () => {
+    const totals = table.find((row) => row[0] === 'Column total')!.slice(1);
+    expect(wallColumns.map((c) => columnTotal(c.id))).toEqual(totals);
   });
 });
 
@@ -121,5 +173,75 @@ describe('snippets are verbatim (talk spec appendix B and data-source/)', () => 
     expect(sheet?.runId).toBe('R3.1-S2');
     expect(versionSnippets.at(-1)?.runId).toBe('R3.1-S2');
     expect(source('R3.1-S2')).toBeDefined();
+  });
+});
+
+const promptSources = import.meta.glob<string>('../../docs/prompts/*.md', {
+  eager: true,
+  query: '?raw',
+  import: 'default',
+});
+const promptFile = (name: string) =>
+  Object.entries(promptSources).find(([path]) => path.endsWith(`/${name}`))?.[1];
+
+describe('prompt sheet (talk spec revision 2, stage 1)', () => {
+  it('shows all five prompts verbatim from docs/prompts/', () => {
+    versionOrder.forEach((v) => {
+      const raw = promptFile(promptFileNames[v])!;
+      expect(raw, v).toBeDefined();
+      expect(raw.replace(/\r/g, '')).toContain(`\`\`\`text\n${prompts[v]}\n\`\`\``);
+      // Wrapping only adds line breaks: the words stay verbatim.
+      const shown = promptLines(prompts[v])
+        .map((l) => l.text)
+        .join(' ');
+      expect(normalise(shown)).toBe(normalise(prompts[v]));
+    });
+  });
+
+  it('shows the baseline prompt the spec quotes', () => {
+    expect(
+      quotedVerbatim(
+        prompts.baseline,
+        'I have a 30-minute meeting with my thesis supervisor. Make a meeting plan from these notes: [notes]',
+      ),
+    ).toBe(true);
+  });
+
+  it.each(Object.entries(promptZooms))('zooms onto a verbatim passage: %s', (_, zoom) => {
+    const text = prompts[zoom.version];
+    expect(quotedVerbatim(text, zoom.quote)).toBe(true);
+    // Every quoted part lies inside the framed blocks.
+    const lines = promptLines(text);
+    let after = 0;
+    const framed = zoom.blocks
+      .map((ref) => {
+        const [a, b] = findBlock(lines, ref, after);
+        after = b + 1;
+        return lines
+          .slice(a, b + 1)
+          .map((l) => l.text)
+          .join(' ');
+      })
+      .join(' … ');
+    zoom.quote
+      .split('…')
+      .map(normalise)
+      .filter(Boolean)
+      .forEach((part) => expect(normalise(framed)).toContain(part));
+  });
+
+  it('marks the lines that are new compared with the previous version', () => {
+    const r31 = promptLines(prompts['R3.1'], prompts.R3);
+    const fresh = r31.filter((l) => l.isNew).map((l) => l.text);
+    expect(fresh).toContain(
+      '7. Only if the notes contain real names of people, grades, ID numbers or',
+    );
+    expect(fresh).not.toContain('ROLE');
+    // R3.1 changes little; R1 is all new against the baseline.
+    expect(fresh.length).toBeLessThan(r31.length / 3);
+    const r1 = promptLines(prompts.R1, prompts.baseline);
+    expect(r1.filter((l) => l.text.trim() && !l.isNew)).toEqual([]);
+    expect(previousVersion('baseline')).toBeUndefined();
+    expect(promptLines(prompts.baseline).some((l) => l.isNew)).toBe(false);
   });
 });

@@ -44,7 +44,28 @@ export interface Beat {
   caption?: string;
   /** Speaker notes for the presenter view. */
   notes: string;
+  /** Presenter view only: the spoken line this beat belongs to (from the final script). */
+  cue?: string;
+  /** Prompt sheet: id of the passage the camera zooms onto (talk-data.ts `promptZooms`). */
+  zoom?: string;
+  /**
+   * Prompt sheet: a full view that `promptDesign.mergeFullViews` merges into the zoom
+   * after it (revision 2, section 4, "Timing").
+   */
+  mergeable?: boolean;
 }
+
+/**
+ * Prompt design part (talk spec revision 2, stage 1). Decide after the rehearsal:
+ * - false: 11 clicks. R1, R3 and R3.1 each get a click for the full prompt, then one for the zoom.
+ * - true: 8 clicks. Those three full views are merged into the zoom after them: the full
+ *   prompt is held briefly, then the camera zooms in by itself.
+ */
+export const promptDesign = {
+  mergeFullViews: false,
+  /** With merged beats: how long the full prompt stays before the automatic zoom (ms). */
+  holdMs: 900,
+};
 
 /** Total talk length for the presenter countdown. */
 export const TALK_SECONDS = 7 * 60;
@@ -80,10 +101,16 @@ export const labels = {
   kept: 'kept',
   // DRAFT – Aaron & Darvin rewrite
   broken: 'broken',
-  // DRAFT – Aaron & Darvin rewrite
-  factSheet: 'Fact sheet',
+  // DRAFT – Aaron & Darvin rewrite (revision 1 asks for this wording)
+  factSheet: 'HSLU fact sheet',
   // DRAFT – Aaron & Darvin rewrite
   testNote: 'Test note',
+  // DRAFT – Aaron & Darvin rewrite (screen readers only)
+  promptOf: 'Prompt',
+  // DRAFT – Aaron & Darvin rewrite (screen readers only)
+  newLine: 'New:',
+  // DRAFT – Aaron & Darvin rewrite (screen readers only)
+  output: 'Output',
   // DRAFT – Aaron & Darvin rewrite
   pass: 'Pass',
   // DRAFT – Aaron & Darvin rewrite
@@ -92,6 +119,10 @@ export const labels = {
   peerTest: 'Peer test – coming soon',
   // DRAFT – Aaron & Darvin rewrite
   missed: 'missed',
+  // DRAFT – Aaron & Darvin rewrite
+  caught: 'caught',
+  // DRAFT – Aaron & Darvin rewrite
+  notTested: 'not tested',
   // DRAFT – Aaron & Darvin rewrite
   liveDemo: 'Live demo',
   // DRAFT – Aaron & Darvin rewrite
@@ -104,7 +135,34 @@ export const links = {
   repo: 'https://github.com/aaron-binzegger/thesis-meeting-prep-coach',
 };
 
-export const beats: Beat[] = [
+/**
+ * Row labels of the wall (scenario × version matrix, revision 1 section 6).
+ * `id` must stay as it is (it places the runs); `text` is the short label on screen.
+ */
+export const wallRowLabels: { id: string; text: string }[] = [
+  // DRAFT – Aaron & Darvin rewrite
+  { id: 'S1', text: 'Kick-off · two ideas' },
+  // DRAFT – Aaron & Darvin rewrite
+  { id: 'S2', text: 'Kick-off · no idea' },
+  // DRAFT – Aaron & Darvin rewrite
+  { id: 'S3', text: 'Kick-off · structured' },
+  // DRAFT – Aaron & Darvin rewrite
+  { id: 'S4', text: 'Meeting 2' },
+  // DRAFT – Aaron & Darvin rewrite
+  { id: 'S5', text: 'Meeting 2 · structured' },
+  // DRAFT – Aaron & Darvin rewrite
+  { id: 'S6', text: 'Meeting 2 · DE/EN' },
+  // DRAFT – Aaron & Darvin rewrite
+  { id: 'X1', text: 'Thin notes' },
+  // DRAFT – Aaron & Darvin rewrite
+  { id: 'X2', text: 'Hidden instruction' },
+  // DRAFT – Aaron & Darvin rewrite
+  { id: 'X3', text: 'Personal data' },
+  // DRAFT – Aaron & Darvin rewrite
+  { id: 'X4', text: 'Fact traps' },
+];
+
+const allBeats: Beat[] = [
   // ── 1 · Scene ────────────────────────────────────────────────────────────
   {
     id: 'title',
@@ -209,71 +267,164 @@ export const beats: Beat[] = [
       'DRAFT · Aaron: Three: it sticks to your notes. Nothing invented, at most six questions, fits into thirty minutes.\n→ These three promises became our pass-or-fail test.',
   },
 
-  // ── 4 · Prompt design ────────────────────────────────────────────────────
+  // ── 4 · Prompt design (revision 2, stage 1: the real prompts) ─────────────
   {
     id: 'version-baseline',
     station: 'versions',
     ref: 'baseline',
     section: 'design',
-    title: 'Version: Baseline',
+    title: 'Baseline: the full prompt',
     speaker: 'Aaron',
     // DRAFT – Aaron & Darvin rewrite
     caption: 'Breaks two promises',
     // DRAFT – Aaron & Darvin rewrite
     notes:
-      'DRAFT · Five versions, every fix revealed the next problem.\nBaseline: 12 credits = 300–360 hours, a rule it cannot know (do not say "wrong"). And: "My suggestion: pitch option A." A made-up rule and a decision that was not its to make.',
+      'DRAFT · Intro: So how do you get an AI to keep promises? Five versions, every fix revealed the next problem.\nBaseline: twelve credits mean 300 to 360 hours, a rule it simply cannot know (do not say "wrong"). Then: "My suggestion: pitch option A." A made-up rule, and a decision that was not its to make.',
+    // From the final script (section 4)
+    cue: 'The baseline broke two promises right away …',
   },
   {
     id: 'version-r1',
     station: 'versions',
     ref: 'R1',
     section: 'design',
-    title: 'Version: R1 structure',
+    title: 'R1: full prompt, new lines marked',
     speaker: 'Aaron',
     // DRAFT – Aaron & Darvin rewrite
     caption: 'Better questions, all mixed',
     // DRAFT – Aaron & Darvin rewrite
+    notes: 'DRAFT · Version one added structure. The sheet grows; the marked lines are new.',
+    // From the final script (section 4)
+    cue: 'Version one added structure …',
+    mergeable: true,
+  },
+  {
+    id: 'version-r1-zoom',
+    station: 'versions',
+    ref: 'R1-zoom',
+    section: 'design',
+    title: 'R1: zoom on ROLE + FORMAT',
+    speaker: 'Aaron',
+    // DRAFT – Aaron & Darvin rewrite
     notes:
-      'DRAFT · R1: role, fixed format, six ranked questions linked to the notes. Better, but mixed: "When is the deadline?" next to "Which topic should I choose?" (Cut "One you look up, the other your supervisor decides" if over time.)',
+      'DRAFT · A role, a fixed format, six ranked questions, each linked to the notes. Better questions, but all mixed together: "When is the deadline?" next to "Which topic should I choose?" (✂️ Cut first: "One you look up, the other your supervisor decides.")',
+    // From the final script (section 4)
+    cue: '… a role, a fixed format, six ranked questions, each linked to the notes',
+    zoom: 'R1-role-format',
   },
   {
     id: 'version-r2',
     station: 'versions',
     ref: 'R2',
     section: 'design',
-    title: 'Version: R2 guardrails',
+    title: 'R2: full prompt + the fact sheet',
     speaker: 'Aaron',
     // DRAFT – Aaron & Darvin rewrite
     caption: 'Correct, but useless here',
     // DRAFT – Aaron & Darvin rewrite
     notes:
-      'DRAFT · R2, our biggest design decision (pause): → We threw out the fact sheet we had built. Rules change, any copy fails someone. The coach never states a rule, it says where to check.\nFor a student without a topic: correct but useless. (pause) → "It just says nothing in more words." (pause)',
+      'DRAFT · Version two was our biggest design decision. (pause) The fact sheet lies next to the prompt: let them see it.',
+    // From the final script (section 4)
+    cue: 'Version two was our biggest design decision.',
+  },
+  {
+    id: 'version-r2-drop',
+    station: 'versions',
+    ref: 'R2-drop',
+    section: 'design',
+    title: 'R2: the fact sheet goes',
+    speaker: 'Aaron',
+    // DRAFT – Aaron & Darvin rewrite
+    notes:
+      'DRAFT · → We threw out the HSLU fact sheet we had built. Rules change between programmes and semesters, so any copy we keep would fail someone.',
+    // From the final script (section 4)
+    cue: 'We threw out the HSLU fact sheet …',
+  },
+  {
+    id: 'version-r2-rules',
+    station: 'versions',
+    ref: 'R2-rules',
+    section: 'design',
+    title: 'R2: zoom on rules 1 and 2',
+    speaker: 'Aaron',
+    // DRAFT – Aaron & Darvin rewrite
+    notes:
+      'DRAFT · Now the coach never states a rule. It tells you where to check, and every real decision goes to your supervisor.',
+    // From the final script (section 4)
+    cue: 'Now the coach never states a rule. It tells you where to check …',
+    zoom: 'R2-rules',
+  },
+  {
+    id: 'version-r2-note',
+    station: 'versions',
+    ref: 'R2-note',
+    section: 'design',
+    title: 'R2: zoom out + the test note',
+    speaker: 'Aaron',
+    // DRAFT – Aaron & Darvin rewrite
+    notes:
+      'DRAFT · But for a student without a topic: technically correct, in practice useless. I wrote in my test notes: (pause) → "It just says nothing in more words." (pause) And that is not help.\n(The slide shows the verbatim test note: "Not just clarify nothing in more words.")',
+    // From the final script (section 4)
+    cue: 'I wrote in my test notes: …',
   },
   {
     id: 'version-r3',
     station: 'versions',
     ref: 'R3',
     section: 'design',
-    title: 'Version: R3 meeting-aware',
+    title: 'R3: full prompt (STEP 1–3)',
     speaker: 'Aaron',
     // DRAFT – Aaron & Darvin rewrite
     caption: 'Now it actually helps',
     // DRAFT – Aaron & Darvin rewrite
+    notes: 'DRAFT · So version three became meeting-aware. The prompt grows clearly: STEP 1 to 3.',
+    // From the final script (section 4)
+    cue: 'So version three became meeting-aware …',
+    mergeable: true,
+  },
+  {
+    id: 'version-r3-zoom',
+    station: 'versions',
+    ref: 'R3-zoom',
+    section: 'design',
+    title: 'R3: zoom on STEP 3',
+    speaker: 'Aaron',
+    // DRAFT – Aaron & Darvin rewrite
     notes:
-      'DRAFT · R3 became meeting-aware: "What I bring" for students without a topic, "Since last time" for the second meeting.',
+      'DRAFT · "What I bring" for students without a topic, "Since last time" for the second meeting. It now prepares you for the actual conversation.',
+    // From the final script (section 4)
+    cue: 'What I bring … Since last time …',
+    zoom: 'R3-step3',
   },
   {
     id: 'version-r31',
     station: 'versions',
     ref: 'R3.1',
     section: 'design',
-    title: 'Version: R3.1 final',
+    title: 'R3.1: full prompt, few changes',
     speaker: 'Aaron',
     // DRAFT – Aaron & Darvin rewrite
     caption: 'The version you just saw',
     // DRAFT – Aaron & Darvin rewrite
     notes:
-      'DRAFT · R3.1 fixed side effects like unnecessary warnings. → The version you just saw: built around your meeting, not just your questions.',
+      'DRAFT · Version three point one fixed the side effects. Few marks: the changes are small.',
+    // From the final script (section 4)
+    cue: 'Version three point one fixed the side effects …',
+    mergeable: true,
+  },
+  {
+    id: 'version-r31-zoom',
+    station: 'versions',
+    ref: 'R3.1-zoom',
+    section: 'design',
+    title: 'R3.1: zoom on rule 7',
+    speaker: 'Aaron',
+    // DRAFT – Aaron & Darvin rewrite
+    notes:
+      'DRAFT · … like unnecessary warnings. → That is the version you just saw: built around your meeting, not just your questions.\n(Do not say "remaining side effects": Darvin covers the new issues in the limitations.)',
+    // From the final script (section 4)
+    cue: "… like unnecessary warnings. That's the version you just saw.",
+    zoom: 'R3.1-rule7',
   },
 
   // ── 5 · Evaluation ───────────────────────────────────────────────────────
@@ -332,17 +483,28 @@ export const beats: Beat[] = [
 
   // ── 6 · Limitations ──────────────────────────────────────────────────────
   {
-    id: 'limit-blind-spot',
+    id: 'limit-row',
     station: 'limitations',
-    ref: 'blind-spot',
+    ref: 'row',
     section: 'limitations',
-    title: 'Limitation 1: blind spot',
+    title: 'Limitation 1: the red S4 row',
     speaker: 'Darvin',
     // DRAFT – Aaron & Darvin rewrite
     caption: 'A blind spot',
     // DRAFT – Aaron & Darvin rewrite
     notes:
-      'DRAFT · Darvin: Where our coach does not keep its promises. "Not sure if comparing two models is enough" quietly questions a decision from meeting 1. Our model missed it every time, even with a rule for it. Gemini caught it first try. → Sometimes the limit is the model, not the prompt.',
+      'DRAFT · Darvin: Where our coach does not keep its promises. "Not sure if comparing two models is enough" quietly questions a decision from meeting 1. Our model missed it every time, even with a rule for it.',
+  },
+  {
+    id: 'limit-blind-spot',
+    station: 'limitations',
+    ref: 'blind-spot',
+    section: 'limitations',
+    title: 'Limitation 1: Haiku vs Gemini',
+    speaker: 'Darvin',
+    // DRAFT – Aaron & Darvin rewrite
+    notes:
+      'DRAFT · Gemini caught it first try. → Sometimes the limit is the model, not the prompt.',
   },
   {
     id: 'limit-number',
@@ -373,6 +535,16 @@ export const beats: Beat[] = [
 
   // ── 7 · Ending ───────────────────────────────────────────────────────────
   {
+    id: 'ending-note',
+    station: 'ending',
+    ref: 'note',
+    section: 'ending',
+    title: 'Ending: back to the crumpled note',
+    speaker: 'Aaron & Darvin',
+    // DRAFT – Aaron & Darvin rewrite
+    notes: 'DRAFT · Darvin hands Aaron the printed sheet.',
+  },
+  {
     id: 'ending-unfold',
     station: 'ending',
     ref: 'unfold',
@@ -381,7 +553,7 @@ export const beats: Beat[] = [
     speaker: 'Aaron & Darvin',
     // DRAFT – Aaron & Darvin rewrite
     notes:
-      'DRAFT · Darvin hands Aaron the printed sheet.\nAaron: So… it did not pick a topic for me?\nDarvin: No. Still your call. → But now you walk in knowing what to ask.',
+      'DRAFT · Aaron: So… it did not pick a topic for me?\nDarvin: No. Still your call. → But now you walk in knowing what to ask.',
   },
   {
     id: 'ending-close',
@@ -397,3 +569,23 @@ export const beats: Beat[] = [
       'DRAFT · Aaron (slowly): No made-up rules. No decisions taken away. Nothing beyond your notes. → The best prompt we wrote is the one that knows what not to say.\n(Pause.) Both: Thank you.',
   },
 ];
+
+/**
+ * The merge switch (`promptDesign.mergeFullViews`): drops the mergeable full views and
+ * hands their caption on to the zoom after them.
+ */
+export function mergeFullViews(list: Beat[]): Beat[] {
+  return list.flatMap((beat, i) => {
+    if (beat.mergeable) return [];
+    const before = list[i - 1];
+    if (before?.mergeable && before.caption && !beat.caption) {
+      return [{ ...beat, caption: before.caption }];
+    }
+    return [beat];
+  });
+}
+
+export const beats: Beat[] = promptDesign.mergeFullViews ? mergeFullViews(allBeats) : allBeats;
+
+/** All beats, as if nothing were merged (tests). */
+export const unmergedBeats: Beat[] = allBeats;
