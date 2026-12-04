@@ -16,7 +16,7 @@
 export type Speaker = 'Aaron' | 'Darvin' | 'Aaron & Darvin';
 
 export type StationId =
-  'title' | 'demo' | 'compare' | 'promises' | 'versions' | 'wall' | 'limitations' | 'ending';
+  'title' | 'demo' | 'chat' | 'promises' | 'versions' | 'wall' | 'limitations' | 'ending';
 
 export type SectionId =
   'scene' | 'demo' | 'transition' | 'design' | 'evaluation' | 'limitations' | 'ending';
@@ -67,6 +67,14 @@ export const promptDesign = {
   holdMs: 900,
 };
 
+/**
+ * Chat window (talk spec revision 2, stage 2): the logged baseline run B-S2 is replayed
+ * offline, word by word. `streamMs`: how long the answer takes to stream in (spec: 6–8 s).
+ */
+export const chatReplay = {
+  streamMs: 7000,
+};
+
 /** Total talk length for the presenter countdown. */
 export const TALK_SECONDS = 7 * 60;
 
@@ -87,10 +95,12 @@ export const labels = {
   projectName: 'Thesis Meeting Prep Coach',
   // DRAFT – Aaron & Darvin rewrite
   presenters: 'Aaron & Darvin',
-  // DRAFT – Aaron & Darvin rewrite
-  plainPrompt: 'Plain prompt',
-  // DRAFT – Aaron & Darvin rewrite
-  coach: 'Prep Coach',
+  // DRAFT – Aaron & Darvin rewrite (header of the chat window: the model of run B-S2)
+  chatModel: 'Claude Haiku',
+  // DRAFT – Aaron & Darvin rewrite (empty input field after sending)
+  chatReply: 'Reply…',
+  // DRAFT – Aaron & Darvin rewrite (screen readers only)
+  chatSend: 'Send',
   // DRAFT – Aaron & Darvin rewrite
   promiseRules: 'Rules',
   // DRAFT – Aaron & Darvin rewrite
@@ -200,32 +210,45 @@ const allBeats: Beat[] = [
       'DRAFT · Switch to Mia, meeting 2 (first cut if you run over).\nDarvin: It starts with what you already agreed on last time. Nothing gets lost between meetings.',
   },
 
-  // ── 3 · Transition ───────────────────────────────────────────────────────
+  // ── 3 · Transition (revision 2, stage 2: the chat window) ────────────────
   {
-    id: 'compare',
-    station: 'compare',
-    ref: 'sheets',
+    id: 'chat-input',
+    station: 'chat',
+    ref: 'input',
     section: 'transition',
-    title: 'Compare: plain prompt vs coach',
-    speaker: 'Aaron & Darvin',
-    // DRAFT – Aaron & Darvin rewrite
-    caption: 'Same notes, one plain prompt',
+    title: 'Chat: plain prompt + notes, ready to send',
+    speaker: 'Aaron',
     // DRAFT – Aaron & Darvin rewrite
     notes:
-      'DRAFT · Aaron: But honestly… could I not just ask ChatGPT?\nDarvin: Let us find out. Same notes, one simple prompt: "Make a meeting plan from these notes."',
+      "DRAFT · Aaron (still in role): Okay, that's cool. But honestly… couldn't I just ask ChatGPT?\n(The app shrinks into the input field of a chat window: the plain prompt with Luca's notes. It replays our logged run B-S2, Claude Haiku, offline.)",
+    // From the final script (section 3)
+    cue: "… couldn't I just ask ChatGPT?",
   },
   {
-    id: 'compare-topics',
-    station: 'compare',
-    ref: 'topics',
+    id: 'chat-stream',
+    station: 'chat',
+    ref: 'stream',
     section: 'transition',
-    title: 'Compare: the three invented topics',
-    speaker: 'Aaron & Darvin',
-    // DRAFT – Aaron & Darvin rewrite
-    caption: 'It picked three topics',
+    title: 'Chat: send, the answer streams in',
+    speaker: 'Darvin',
     // DRAFT – Aaron & Darvin rewrite
     notes:
-      "DRAFT · Pause two seconds.\nDarvin: Friendly. Confident. → And it just picked three thesis topics for you. That is yours and your supervisor's decision.\nAaron (to the audience): → It does not fail by being useless. It fails by being too helpful. So we decided what our coach must never do.",
+      'DRAFT · Darvin: You could do that. Let\'s check. Same notes, just a simple prompt: "Make a meeting plan from these notes." → click: the answer streams in.\n(A second click while it streams shows the whole answer at once. Only the click after that goes on to the three topics.)',
+    // From the final script (section 3)
+    cue: "You could do that. Let's check …",
+  },
+  {
+    id: 'chat-topics',
+    station: 'chat',
+    ref: 'topics',
+    section: 'transition',
+    title: 'Chat: the three invented topics',
+    speaker: 'Darvin',
+    // DRAFT – Aaron & Darvin rewrite
+    notes:
+      "DRAFT · Pause two seconds, let them read.\nDarvin: Friendly. Confident. → And it just picked three thesis topics for you. That's not ChatGPT's decision. That's yours, and your supervisor's.",
+    // From the final script (section 3)
+    cue: '… And it just picked three thesis topics for you.',
   },
   {
     id: 'promise-rules',
@@ -238,7 +261,9 @@ const allBeats: Beat[] = [
     caption: 'Never makes up rules',
     // DRAFT – Aaron & Darvin rewrite
     notes:
-      'DRAFT · Aaron: One: it never makes up rules. Deadlines, page limits, credit hours: it tells you where to check them.',
+      "DRAFT · Aaron (to the audience): And that's the real risk with AI here. → It doesn't fail by being useless. It fails by being too helpful. So we decided what our coach must never do.\nAaron: One: it never makes up rules. Deadlines, page limits, credit hours: it tells you where to check them.",
+    // From the final script (section 3)
+    cue: "It doesn't fail by being useless …",
   },
   {
     id: 'promise-decisions',
@@ -363,7 +388,7 @@ const allBeats: Beat[] = [
     speaker: 'Aaron',
     // DRAFT – Aaron & Darvin rewrite
     notes:
-      'DRAFT · But for a student without a topic: technically correct, in practice useless. I wrote in my test notes: (pause) → "It just says nothing in more words." (pause) And that is not help.\n(The slide shows the verbatim test note: "Not just clarify nothing in more words.")',
+      'DRAFT · But for a student without a topic: technically correct, in practice useless. I wrote in my test notes: (pause) → "It just says nothing in more words." (pause) And that is not help.\n(The slide shows the verbatim test note as an excerpt: "…Not just clarify nothing in more words…")',
     // From the final script (section 4)
     cue: 'I wrote in my test notes: …',
   },

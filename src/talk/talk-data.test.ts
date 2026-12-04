@@ -138,7 +138,14 @@ describe('snippets are verbatim (talk spec appendix B and data-source/)', () => 
   it('uses the R1 and R2 headings and the R2 test note from appendix B', () => {
     expect(appendixB).toContain('Your supervisor decides');
     expect(appendixB).toContain('What I bring');
-    expect(appendixB).toContain(R2_TEST_NOTE);
+    parts(R2_TEST_NOTE).forEach((part) => expect(appendixB).toContain(part));
+  });
+
+  it('shows the R2 test note as a verbatim excerpt with ellipses (revision 2, stage 2)', () => {
+    // The whole sentence of Aaron's test note (03 Tests/Wave 1/R2-S2.md in the vault).
+    const original = 'Not just clarify nothing in more words doesent really help i think.';
+    expect(R2_TEST_NOTE).toBe('…Not just clarify nothing in more words…');
+    expect(original).toContain(R2_TEST_NOTE.replace(/…/g, ''));
   });
 
   it('marks the promises per version as in appendix B', () => {

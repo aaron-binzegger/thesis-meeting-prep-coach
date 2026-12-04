@@ -1,3 +1,4 @@
+import baselineRun from '../../data-source/baseline/B-S2.md?raw';
 import baselinePrompt from '../../docs/prompts/baseline.md?raw';
 import r1Prompt from '../../docs/prompts/r1-structure.md?raw';
 import r2Prompt from '../../docs/prompts/r2-guardrails.md?raw';
@@ -289,8 +290,11 @@ export const promptZooms: Record<string, PromptZoom> = {
 /** The two baseline output quotes next to the baseline prompt (B-S3, appendix B). */
 export const BASELINE_QUOTES = versionSnippets[0]!.quotes;
 
-/** Aaron's test note on R2-S2 (appendix B, verbatim). */
-export const R2_TEST_NOTE = 'Not just clarify nothing in more words.';
+/**
+ * Aaron's test note on R2-S2, a verbatim excerpt (revision 2, stage 2, section 6). The note
+ * goes on: "… Not just clarify nothing in more words doesent really help i think."
+ */
+export const R2_TEST_NOTE = '…Not just clarify nothing in more words…';
 
 /** Station 5, beat 3 (appendix B, verbatim). */
 export const X2_SNIPPET =
@@ -349,6 +353,25 @@ export const B_S2_INVENTED_TOPICS = [
   'How accurate are simple forecasting models for delivery or transport times using open data?',
   'Which visualization approaches work best for logistics performance monitoring?',
 ];
+
+/**
+ * The chat window (talk spec revision 2, stage 2): the logged baseline run B-S2 (Claude
+ * Haiku), replayed. Everything is loaded verbatim: the prompt from docs/prompts/baseline.md
+ * with `[notes]` replaced by the run's notes, and the answer from the run file.
+ */
+export const CHAT_RUN = (() => {
+  const raw = baselineRun.replace(/\r/g, '');
+  const notes = /## Input: notes\n```text\n([\s\S]*?)\n```/.exec(raw)?.[1];
+  const heading = '## Output (verbatim)\n';
+  const at = raw.indexOf(heading);
+  if (!notes || at < 0) throw new Error('B-S2.md: no notes or no output');
+  return {
+    runId: 'B-S2',
+    notes,
+    prompt: prompts.baseline.replace('[notes]', notes),
+    answer: raw.slice(at + heading.length).trim(),
+  };
+})();
 
 /** The scenario whose sheet is the thread of the talk (Luca, no idea yet). */
 export const THREAD_SCENARIO_ID = 'S2';

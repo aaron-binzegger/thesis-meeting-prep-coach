@@ -5,7 +5,8 @@ layout; between beats the same objects stay and morph (move, resize, change cont
 like PowerPoint's Morph. The live demo is one of the beats. Spec:
 [Talk Spec – Presentation Mode](./Talk%20Spec%20-%20Presentation%20Mode.md) and
 [Revision 1 (Morph)](./Talk%20Spec%20-%20Revision%201%20%28Morph%29.md), and for the prompt
-design part [Revision 2 · Stage 1 (Prompt evolution)](./Talk%20Spec%20-%20Revision%202%20Stage%201%20%28Prompt%20Evolution%29.md). Speaking guide:
+design part [Revision 2 · Stage 1 (Prompt evolution)](./Talk%20Spec%20-%20Revision%202%20Stage%201%20%28Prompt%20Evolution%29.md), for the chat window
+[Revision 2 · Stage 2 (Chat window)](./Talk%20Spec%20-%20Revision%202%20Stage%202%20%28Chat%20Window%29.md). Speaking guide:
 [script.md](./script.md). Runs in current Chrome or Edge.
 
 ## How the morph works
@@ -19,6 +20,23 @@ of an invisible stand-in where they come from, so nothing appears from nowhere.
 - The morph chain and the extra choreography per transition (flips, staggers, the app
   growing around the note): `src/talk/morphs.ts`.
 - One duration and easing for the whole talk: `src/talk/talk-morph.css`.
+
+## The chat window (demo → promises)
+
+At _"couldn't I just ask ChatGPT?"_ the app shrinks into the input field of a plain chat
+window. The input holds the baseline prompt with Luca's notes; on the next click the
+message moves up and the answer streams in word by word. It is a **replay** of our logged
+run B-S2 (Claude Haiku): fully offline, always the same, verbatim from
+`docs/prompts/baseline.md` and `data-source/baseline/B-S2.md` (a test checks it). The next
+click scrolls to the three topics it invented and marks them red; they lift out as the
+three promise cards.
+
+- Header label and the input placeholder: `labels` in `src/talk/talk-content.ts` (drafts).
+- Streaming speed: `chatReplay.streamMs` in the same file (7 s).
+- **A click while the answer streams only completes it.** The click after that goes to the
+  three topics, so a quick double click never skips them (also from the presenter view).
+- The words are laid out once and only made visible; scrolling is a transform. With
+  reduced motion (and in the export) the whole answer is there at once.
 
 ## The prompt sheet (prompt design part)
 
@@ -113,7 +131,8 @@ node scripts/talk-fps.mjs --headed
 ```
 
 Walks through the talk three times in Edge or Chrome and prints the median frame rate of
-every transition (measured from the first animated frame). Anything below 55 fps is marked
+every transition (measured from the first animated frame), plus a line for the chat answer
+streaming in. Anything below 55 fps is marked
 `SLOW`. Run it on the presentation laptop, plugged in, with `--headed` (headless Chrome
 renders without the GPU). `--trace=trace.json` also saves a Chrome performance trace.
 
