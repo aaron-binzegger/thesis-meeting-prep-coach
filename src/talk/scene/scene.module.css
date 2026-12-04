@@ -1007,7 +1007,8 @@
 .contextLabel {
   margin: 0;
   font-family: var(--font-sans);
-  font-size: 0.62em;
+  /* At least 16 px on a 1280 × 720 screen, also on the small card (L2). */
+  font-size: max(0.62em, 24px);
   font-weight: 700;
   letter-spacing: 0.03em;
   color: var(--ink-muted);
