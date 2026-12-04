@@ -6,7 +6,9 @@ like PowerPoint's Morph. The live demo is one of the beats. Spec:
 [Talk Spec – Presentation Mode](./Talk%20Spec%20-%20Presentation%20Mode.md) and
 [Revision 1 (Morph)](./Talk%20Spec%20-%20Revision%201%20%28Morph%29.md), and for the prompt
 design part [Revision 2 · Stage 1 (Prompt evolution)](./Talk%20Spec%20-%20Revision%202%20Stage%201%20%28Prompt%20Evolution%29.md), for the chat window
-[Revision 2 · Stage 2 (Chat window)](./Talk%20Spec%20-%20Revision%202%20Stage%202%20%28Chat%20Window%29.md). Speaking guide:
+[Revision 2 · Stage 2 (Chat window)](./Talk%20Spec%20-%20Revision%202%20Stage%202%20%28Chat%20Window%29.md), for the blind spot
+[Stage 3](./Talk%20Spec%20-%20Revision%202%20Stage%203%20%28Blind%20Spot%20Context%29.md) and for the peer test and the final check
+[Stage 4](./Talk%20Spec%20-%20Revision%202%20Stage%204%20%28Peer%20Test%20and%20Final%20Check%29.md). Speaking guide:
 [script.md](./script.md). Runs in current Chrome or Edge.
 
 ## How the morph works
@@ -103,8 +105,47 @@ speaker notes and the section target times. All of it is marked
 
 Real data (the 39 runs, output snippets) lives in `src/talk/talk-data.ts` and is copied
 verbatim from appendix A/B of the spec and `data-source/`. A test checks it. When the
-peer test results are in, replace the placeholder bar in
-`src/talk/stations/WallStation.tsx` and the note of the `wall-peer` beat.
+peer test numbers live in the `peerTest` block of the same file (see "Peer test" below).
+
+## Peer test (evaluation)
+
+After the X2 card, the card shrinks into one horizontal bar: how many classmates took the
+**coach sheet**, the **plain AI sheet** (B-S2, the answer the chat window streamed) or
+**neither** (survey Q3). The big number is "x of n"; n is always shown. Below n = 10 the
+slide shows counts, never percentages, and no decimals. Every segment has an icon, the
+legend a word and the count.
+
+- **The numbers:** `peerTest` in `src/talk/talk-data.ts`, the only block that changes when the
+  survey summary is in. Set `status: 'final'` with the real numbers.
+- **Placeholder tag:** while `status` is `'PLACEHOLDER'` the slide shows a red "Placeholder"
+  tag, and the final check fails.
+- **One supporting result (P2):** `peerTestDesign.detail` in `src/talk/talk-content.ts`:
+  `'off'` (default), `'q7'` (most useful part), `'q5'` (which sheet decided for the
+  student) or `'q2q4'` (prepared before → after). Anything but `'off'` adds one click: the
+  bar stays and one line grows below it.
+
+## Final check
+
+```sh
+npm run talk:check              # always-on checks
+npm run talk:check -- --final   # before the talk: then the build
+```
+
+With `--final` it fails while the peer test placeholder tag is on the slide or any text in
+`src/talk/talk-content.ts` is still marked `// DRAFT – Aaron & Darvin rewrite` (the list of
+what is left is printed, grouped by section). When both are done it runs the production
+build. The last report is in [final-check.md](./final-check.md).
+
+## Backup video
+
+```sh
+npm run talk:video
+```
+
+Records the full click-through (no audio) to `docs/talk/talk-backup.webm` in a headless Edge
+or Chrome, with "Prepare my meeting" clicked in the demo, and checks offline use on the way:
+any request that leaves localhost fails the run, and so do missing fonts or QR codes.
+Record it again after the texts and the peer test numbers are final.
 
 ## Backup export (PDF and PNG)
 
@@ -146,7 +187,9 @@ rehearse it without changing the system setting, add `&motion=reduce` to the tal
 
 - [ ] Laptop charged and plugged in, notifications off (Focus assist), screen saver off.
 - [ ] `npm run build` done at home; `npm run preview` running; Wi-Fi not needed.
-- [ ] Backup ready: `talk-export/talk.pdf` on the laptop and on a USB stick.
+- [ ] Backup ready: `talk-export/talk.pdf` (or `docs/talk/talk.pdf`) and
+      `docs/talk/talk-backup.webm` on the laptop and on a USB stick.
+- [ ] `npm run talk:check -- --final` passes (no placeholder, no DRAFT text left).
 - [ ] Projector connected: **Win + P → Extend**.
 - [ ] Talk window on the projector: drag it there, press **F11** (or **F**).
 - [ ] Presenter view on the laptop screen (**P** in the talk window).
