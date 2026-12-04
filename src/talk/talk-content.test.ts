@@ -3,6 +3,7 @@ import { headingOf, indexOf, stationView, wordCount } from './beats.ts';
 import { clockState, formatClock } from './clock.ts';
 import {
   beats,
+  blindSpotLabels,
   labels,
   sections,
   TALK_SECONDS,
@@ -79,6 +80,7 @@ describe('talk content (talk spec section 6)', () => {
       ['wall', 'x2'],
       ['wall', 'peer'],
       ['limitations', 'row'],
+      ['limitations', 'context'],
       ['limitations', 'blind-spot'],
       ['limitations', 'number'],
       ['limitations', 'scope'],
@@ -121,6 +123,22 @@ describe('headings', () => {
       beats[indexOf('compare', 'topics')]!.caption,
     );
     expect(headingOf(0)).toBeUndefined();
+  });
+});
+
+describe('limitation 1 (talk spec revision 2, stage 3)', () => {
+  it('shows the context, then the answers, each on its own click with a cue', () => {
+    const refs = beats.filter((b) => b.station === 'limitations').map((b) => b.ref);
+    expect(refs).toEqual(['row', 'context', 'blind-spot', 'number', 'scope']);
+    ['context', 'blind-spot'].forEach((ref) =>
+      expect(beats[indexOf('limitations', ref)]!.cue, ref).toBeTruthy(),
+    );
+  });
+
+  it('keeps the context labels short and marked as drafts', () => {
+    Object.values(blindSpotLabels).forEach((t) => expect(wordCount(t), t).toBeLessThanOrEqual(6));
+    const block = contentSource.slice(contentSource.indexOf('export const blindSpotLabels'));
+    expect(block.split(DRAFT).length - 1).toBe(Object.keys(blindSpotLabels).length);
   });
 });
 

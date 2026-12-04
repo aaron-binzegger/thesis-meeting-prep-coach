@@ -1,6 +1,6 @@
 import { Check, X } from 'lucide-react';
 import type { Rect } from '../stage.ts';
-import { labels, wallRowLabels } from '../talk-content.ts';
+import { blindSpotLabels, labels, wallRowLabels } from '../talk-content.ts';
 import {
   BLIND_SPOT,
   BLIND_SPOT_ROW,
@@ -32,6 +32,7 @@ import {
   wallColumnName,
   X2_CARD,
 } from './layout.ts';
+import { ContextCard, Marked } from './BlindContext.tsx';
 import { Ghosts, Obj } from './Obj.tsx';
 import type { SceneProps } from './types.ts';
 import styles from './scene.module.css';
@@ -96,7 +97,22 @@ function BlindCard({ which }: { which: 'haiku' | 'gemini' }) {
           {caught ? labels.caught : labels.missed}
         </span>
       </figcaption>
-      <blockquote className={styles.quote}>“{spot.text}”</blockquote>
+      <blockquote className={styles.quote}>
+        {caught ? (
+          <>
+            “<Marked text={spot.text} mark={BLIND_SPOT.mark} />”
+          </>
+        ) : (
+          <>
+            “{spot.text} {/* Where Gemini's marker is: an empty, dashed slot of the same size. */}
+            <span className={styles.markerSlot}>
+              <span aria-hidden="true">{BLIND_SPOT.mark}</span>
+              <span className={styles.srOnly}>({blindSpotLabels.noMark})</span>
+            </span>
+            ”
+          </>
+        )}
+      </blockquote>
     </Obj>
   );
 }
@@ -110,15 +126,20 @@ export function WallScene({ beat }: SceneProps) {
   const ref = beat.station === 'wall' ? beat.ref : `limit-${beat.ref}`;
   const flipped = ref !== 'turn';
   const x2 = ref === 'x2';
-  const blind = ref === 'limit-row' || ref === 'limit-blind-spot';
+  const blind = ref === 'limit-row' || ref === 'limit-context' || ref === 'limit-blind-spot';
+  const context = ref === 'limit-context';
   const cards = ref === 'limit-blind-spot';
+  // From the context beat on, the S4 row dims too: only the cards are in front.
+  const deep = context || cards;
   const dimRun = (run: Run) =>
-    (x2 && run.id !== X2_RUN_ID) || (blind && wallCell(run).row !== BLIND_SPOT_ROW);
+    (x2 && run.id !== X2_RUN_ID) || (blind && (deep || wallCell(run).row !== BLIND_SPOT_ROW));
   const dimAll = x2 || blind;
 
   return (
     <>
-      {blind && <Obj rect={S4_BAND} className={styles.s4band} aria-hidden="true" />}
+      {blind && (
+        <Obj rect={S4_BAND} className={styles.s4band} data-deep={deep} aria-hidden="true" />
+      )}
 
       {wallColumns.map((c) => (
         <Obj
@@ -140,8 +161,8 @@ export function WallScene({ beat }: SceneProps) {
             key={row}
             rect={rowLabel(row)}
             className={styles.rowLabel}
-            data-dim={dimAll && !(blind && row === BLIND_SPOT_ROW)}
-            data-lit={blind && row === BLIND_SPOT_ROW}
+            data-dim={dimAll && !(blind && !deep && row === BLIND_SPOT_ROW)}
+            data-lit={blind && !deep && row === BLIND_SPOT_ROW}
           >
             <strong>{row}</strong>
             <span>{text}</span>
@@ -234,14 +255,18 @@ export function WallScene({ beat }: SceneProps) {
         </Obj>
       )}
 
-      {ref === 'limit-row' && (
+      {/* The row label "S4" grows into the context card. */}
+      {ref === 'limit-row' && <Ghosts names={['blind-context']} rect={rowLabel(BLIND_SPOT_ROW)} />}
+      {context && (
         <>
+          <ContextCard />
           <Ghosts names={['blind-haiku']} rect={tileRect(runById(BLIND_SPOT.haiku.runId))} />
           <Ghosts names={['blind-gemini']} rect={tileRect(runById(BLIND_SPOT.gemini.runId))} />
         </>
       )}
       {cards && (
         <>
+          <ContextCard small />
           <BlindCard which="haiku" />
           <BlindCard which="gemini" />
           {/* The next card grows out of the column totals. */}

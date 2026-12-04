@@ -8,7 +8,7 @@ import type { SceneProps } from './types.ts';
 import styles from './scene.module.css';
 
 /**
- * Limitations 2 and 3: the Haiku/Gemini cards fold into the first of three cards; the
+ * Limitations 2 and 3: the context and Haiku/Gemini cards fold into the first of three cards; the
  * second grows out of the wall's totals (R1 vs R3.1), the third out of the second.
  */
 export function LimitsScene({ index }: SceneProps) {
@@ -28,7 +28,7 @@ export function LimitsScene({ index }: SceneProps) {
           </span>
         </p>
       </Obj>
-      <Ghosts names={['blind-haiku']} rect={limitCard(0)} />
+      <Ghosts names={['blind-haiku', 'blind-context', 'blind-link']} rect={limitCard(0)} />
 
       <Obj name="lim-number" rect={limitCard(1)} as="article" className={styles.limitCard}>
         <Layers className={styles.limitIcon} size={84} strokeWidth={1.6} aria-hidden="true" />

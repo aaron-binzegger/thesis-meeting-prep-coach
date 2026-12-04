@@ -889,3 +889,107 @@
 .limitTotal {
   display: inline-block;
 }
+
+/* Limitation 1, context and answers (revision 2, stage 3) ---------------------- */
+
+/* Deeper dim from the context beat on: only the cards are in front. */
+.s4band[data-deep='true'] {
+  opacity: 0.35;
+}
+
+/* The student's notes: the look of the crumpled note. Sized in em (see layout.ts). */
+.contextCard {
+  margin: 0;
+  background:
+    linear-gradient(
+      90deg,
+      transparent 1.3em,
+      var(--margin-red) 1.3em calc(1.3em + 2px),
+      transparent calc(1.3em + 2px)
+    ),
+    #fbfaf6;
+  border-radius: var(--radius-paper);
+  box-shadow:
+    0 1px 0 var(--paper-edge),
+    0 18px 40px -22px rgb(27 36 64 / 30%),
+    0 3px 8px rgb(27 36 64 / 7%);
+}
+
+.contextBody {
+  position: relative;
+  display: grid;
+  gap: 0.95em;
+  align-content: center;
+  height: 100%;
+  padding: 0 1.4em 0 2em;
+  box-sizing: border-box;
+}
+
+.contextExcerpt {
+  display: grid;
+  gap: 0.2em;
+}
+
+.contextLabel {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 0.62em;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: var(--ink-muted);
+}
+
+.contextText {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-style: italic;
+  line-height: 1.4;
+  color: #23305a;
+}
+
+.contextLine {
+  display: block;
+  width: fit-content;
+  white-space: nowrap;
+}
+
+/* One marker for "the doubt", "the decision" and Gemini's flag, so the eye links them. */
+.marker {
+  --marker: color-mix(in srgb, var(--highlighter) 70%, transparent);
+
+  color: inherit;
+  background: var(--marker);
+  border-radius: 0.12em;
+  box-shadow:
+    -0.15em 0 0 var(--marker),
+    0.15em 0 0 var(--marker);
+}
+
+.contextLink {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  color: #23305a;
+  pointer-events: none;
+}
+
+.contextLink path {
+  stroke: currentColor;
+  stroke-width: 3px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Haiku: no marker. An empty, dashed slot of the same size where Gemini's sits. */
+.markerSlot {
+  display: inline-block;
+  border: 3px dashed var(--must);
+  border-radius: 0.12em;
+  line-height: 1.1;
+}
+
+.markerSlot > [aria-hidden='true'] {
+  visibility: hidden;
+}

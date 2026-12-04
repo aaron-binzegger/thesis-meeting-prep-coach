@@ -117,6 +117,12 @@ export function transitionCss(from: Beat, to: Beat, ctx: { noteField: Rect | nul
     css.push(enter('peer', 'morph-grow-x', 200, 'left center'));
   }
 
+  // Limitation 1 (revision 2, stage 3): the context card grows out of the row label "S4";
+  // the line from the doubt to the decision comes once the card is there.
+  if (from.id === 'limit-row' && to.id === 'limit-context') {
+    css.push(enter('blind-link', 'morph-fade-in', 420));
+  }
+
   // Ending: everything collapses into the note, then the note is there.
   if (to.id === 'ending-note' && from.station !== 'ending') {
     css.push(enter('note', 'morph-grow', 260, 'center'));

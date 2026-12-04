@@ -7,6 +7,9 @@ import type { SceneProps } from './types.ts';
 import { VersionsScene } from './VersionsScene.tsx';
 import { WallScene } from './WallScene.tsx';
 
+/** Limitation 1 (red row, context, Haiku vs Gemini) still lies on the wall. */
+const isWallLimit = (ref: string) => ref === 'row' || ref === 'context' || ref === 'blind-spot';
+
 /** Beats whose layout carries a heading in the fixed heading slot. */
 function hasHeading({ beat }: SceneProps): boolean {
   switch (beat.station) {
@@ -15,7 +18,7 @@ function hasHeading({ beat }: SceneProps): boolean {
     case 'wall':
       return true;
     case 'limitations':
-      return beat.ref === 'row' || beat.ref === 'blind-spot';
+      return isWallLimit(beat.ref);
     default:
       return false;
   }
@@ -46,11 +49,7 @@ export function Scene(props: SceneProps) {
       case 'wall':
         return <WallScene {...props} />;
       case 'limitations':
-        return beat.ref === 'row' || beat.ref === 'blind-spot' ? (
-          <WallScene {...props} />
-        ) : (
-          <LimitsScene {...props} />
-        );
+        return isWallLimit(beat.ref) ? <WallScene {...props} /> : <LimitsScene {...props} />;
       case 'ending':
         return <EndingScene {...props} />;
     }

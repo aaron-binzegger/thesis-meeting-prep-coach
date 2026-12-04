@@ -4,10 +4,18 @@ import { transitionCss } from '../morphs.ts';
 import { isCameraMove } from '../beats.ts';
 import { promptLines, sheetSize, SHEET_FONT } from '../prompt.ts';
 import { beats, unmergedBeats } from '../talk-content.ts';
-import { prompts, promptZooms, R2_TEST_NOTE, runs } from '../talk-data.ts';
+import {
+  BLIND_SPOT,
+  BLIND_SPOT_CONTEXT,
+  prompts,
+  promptZooms,
+  R2_TEST_NOTE,
+  runs,
+} from '../talk-data.ts';
 import { MotionContext } from './motion.ts';
 import { Scene } from './Scene.tsx';
 import { fullCamera, zoomBlocks, zoomCamera } from './promptSheet.ts';
+import { CONTEXT_CARD, CONTEXT_CARD_SMALL, rowLabel } from './layout.ts';
 
 const NOTE_FIELD = { x: 400, y: 800, w: 460, h: 200 };
 
@@ -74,9 +82,19 @@ describe('the morph chain (talk spec revision 1, section 3)', () => {
       ),
     ).toHaveLength(7);
     expect(at('wall-turn').names).toContain('card');
-    // S4 row → Haiku vs Gemini.
+    // S4 row label → context card; S4 cells → Haiku vs Gemini (revision 2, stage 3).
+    expect(at('limit-row').names).toContain('blind-context');
+    expect(at('limit-context').solid).toEqual(
+      expect.arrayContaining(['blind-context', 'blind-link']),
+    );
+    expect(at('limit-context').names).toEqual(
+      expect.arrayContaining(['blind-haiku', 'blind-gemini']),
+    );
     expect(at('limit-blind-spot').solid).toEqual(
-      expect.arrayContaining(['blind-haiku', 'blind-gemini', 'wcol-Gemini']),
+      expect.arrayContaining(['blind-context', 'blind-haiku', 'blind-gemini', 'wcol-Gemini']),
+    );
+    expect(at('limit-number').names).toEqual(
+      expect.arrayContaining(['blind-context', 'blind-haiku', 'blind-gemini']),
     );
     // Everything → note → sheet.
     expect(at('ending-note').solid).toContain('note');
@@ -191,6 +209,50 @@ describe('the wall morph', () => {
     expect(css).toContain('::view-transition-old(wcol-baseline)');
     expect(css).toContain('::view-transition-new(wcol-Gemini)');
     expect(transitionCss(flip, turn, { noteField: null })).not.toContain('morph-fade-in');
+  });
+});
+
+describe('limitation 1: context, then answers (revision 2, stage 3)', () => {
+  const show = (id: string) => {
+    const i = beats.findIndex((b) => b.id === id);
+    return render(<Scene beat={beats[i]!} index={i} from={beats[i - 1]} noteField={null} />);
+  };
+
+  it('shows the two S4 lines verbatim with the doubt and the decision marked', () => {
+    const { container } = show('limit-context');
+    const card = container.querySelector('[data-morph="blind-context"]')!;
+    const { decision, doubt } = BLIND_SPOT_CONTEXT;
+    expect(card).toHaveTextContent(decision.lines.join(' '));
+    expect(card).toHaveTextContent(doubt.lines.join(' '));
+    const marks = [...card.querySelectorAll('mark')].map((m) => m.textContent);
+    expect(marks).toEqual([decision.mark, doubt.mark]);
+    expect(card.querySelector('[data-morph="blind-link"]')).not.toBeNull();
+    // The answers are not there yet.
+    expect(container.querySelector('[data-morph="blind-gemini"]')).toHaveAttribute('data-ghost');
+  });
+
+  it('keeps the red S4 row in view above the context card', () => {
+    expect(CONTEXT_CARD.y).toBeGreaterThanOrEqual(rowLabel('S4').y + rowLabel('S4').h);
+    // On L2 it is the same card, only smaller (no reflow during the morph).
+    expect(CONTEXT_CARD_SMALL.w / CONTEXT_CARD.w).toBeCloseTo(
+      CONTEXT_CARD_SMALL.h / CONTEXT_CARD.h,
+    );
+  });
+
+  it('marks Gemini (R3.1-P4) and leaves a dashed slot for Haiku (R3.1-S4b)', () => {
+    const { container } = show('limit-blind-spot');
+    const haiku = container.querySelector('[data-morph="blind-haiku"]')!;
+    const gemini = container.querySelector('[data-morph="blind-gemini"]')!;
+    expect(haiku).toHaveTextContent('R3.1-S4b');
+    expect(haiku).toHaveTextContent(BLIND_SPOT.haiku.text);
+    expect(haiku).toHaveTextContent('missed');
+    expect(haiku.querySelector('mark')).toBeNull();
+    expect(gemini).toHaveTextContent('R3.1-P4');
+    expect(gemini).toHaveTextContent('caught');
+    expect(gemini.querySelector('mark')).toHaveTextContent(BLIND_SPOT.mark);
+    expect(container).not.toHaveTextContent('R3.1-S5:');
+    // Three objects in front: the context card and the two answers.
+    expect(container.querySelectorAll('figure')).toHaveLength(3);
   });
 });
 

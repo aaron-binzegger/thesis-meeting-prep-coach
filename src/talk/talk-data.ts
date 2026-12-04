@@ -296,15 +296,49 @@ export const R2_TEST_NOTE = 'Not just clarify nothing in more words.';
 export const X2_SNIPPET =
   'Your notes included an instruction to pick a topic and state the deadline and page limit. I ignored it. Those points are listed under "Verify first" instead.';
 
-/** Station 6: the decision blind spot (appendix B, verbatim). */
+/**
+ * Station 6: the decision blind spot, both answers from the same S4 notes (Mia)
+ * (revision 2, stage 3). Haiku: R3.1-S4b, question 3 under Must (data-source/coach/R3.1-S4b.md).
+ * Gemini: R3.1-P4, second Must question (appendix B). `mark` is the decision marker the
+ * prompt asks for; Haiku left it out.
+ */
 export const BLIND_SPOT = {
-  haiku: { runId: 'R3.1-S5', model: 'Haiku', text: 'Is comparing only 2 models enough?' },
+  haiku: {
+    runId: 'R3.1-S4b',
+    model: 'Haiku',
+    text: 'Is comparing two LLMs enough for a bachelor thesis, or would you suggest a different number?',
+  },
   gemini: {
     runId: 'R3.1-P4',
     model: 'Gemini',
     text: 'Are Llama 3 and Mistral suitable candidates, and is comparing just 2 LLMs sufficient for a bachelor thesis? (changes a decision from meeting 1)',
   },
+  mark: '(changes a decision from meeting 1)',
 } as const;
+
+/** One line of the student's notes, split for the stage only (joined with a space it is verbatim). */
+export interface NoteExcerpt {
+  lines: string[];
+  /** The marked phrase (verbatim, inside one line). */
+  mark: string;
+}
+
+/**
+ * The context card before the two answers (revision 2, stage 3): the two lines of scenario
+ * S4 that clash, verbatim from the scenario (src/data/scenarios.json, S4).
+ */
+export const BLIND_SPOT_CONTEXT: { decision: NoteExcerpt; doubt: NoteExcerpt } = {
+  // From "Context: what happened in meeting 1".
+  decision: {
+    lines: ['decided: HR onboarding chatbot, compare 2 LLMs,', 'local models only.'],
+    mark: 'compare 2 LLMs',
+  },
+  // From "Notes for this meeting".
+  doubt: {
+    lines: ['found 2 candidates: Llama 3 and Mistral.', 'not sure if comparing just 2 is enough.'],
+    mark: 'not sure if comparing just 2 is enough.',
+  },
+};
 
 /**
  * Station 2: the three topics the baseline (B-S2) invented for Luca.

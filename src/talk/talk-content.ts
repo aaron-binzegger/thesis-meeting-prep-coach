@@ -496,6 +496,18 @@ const allBeats: Beat[] = [
       'DRAFT · Darvin: Where our coach does not keep its promises. "Not sure if comparing two models is enough" quietly questions a decision from meeting 1. Our model missed it every time, even with a rule for it.',
   },
   {
+    id: 'limit-context',
+    station: 'limitations',
+    ref: 'context',
+    section: 'limitations',
+    title: 'Limitation 1: what the student wrote',
+    speaker: 'Darvin',
+    // DRAFT – Aaron & Darvin rewrite
+    notes:
+      'DRAFT · Darvin: Meeting 1 decided "compare 2 LLMs". The new notes quietly doubt it: "not sure if comparing just 2 is enough." The coach should mark that as changing a decision from meeting 1.',
+    cue: "When a student writes 'not sure if comparing two models is enough', that quietly questions a decision from the first meeting.",
+  },
+  {
     id: 'limit-blind-spot',
     station: 'limitations',
     ref: 'blind-spot',
@@ -505,6 +517,7 @@ const allBeats: Beat[] = [
     // DRAFT – Aaron & Darvin rewrite
     notes:
       'DRAFT · Gemini caught it first try. → Sometimes the limit is the model, not the prompt.',
+    cue: 'Claude missed this every single time … Gemini caught it on the first try.',
   },
   {
     id: 'limit-number',
@@ -589,3 +602,15 @@ export const beats: Beat[] = promptDesign.mergeFullViews ? mergeFullViews(allBea
 
 /** All beats, as if nothing were merged (tests). */
 export const unmergedBeats: Beat[] = allBeats;
+
+/** Limitations, the blind-spot context card (revision 2, stage 3). */
+export const blindSpotLabels = {
+  // DRAFT – Aaron & Darvin rewrite
+  decision: 'Meeting 1',
+  // DRAFT – Aaron & Darvin rewrite
+  doubt: 'Notes for meeting 2',
+  // DRAFT – Aaron & Darvin rewrite (screen readers only)
+  context: "Mia's notes",
+  // DRAFT – Aaron & Darvin rewrite (screen readers only)
+  noMark: 'no decision marker',
+};

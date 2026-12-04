@@ -177,7 +177,36 @@ export const columnName = (column: ColumnId) => `col-${morphIdent(column)}`;
 export const totalName = (column: ColumnId) => `total-${morphIdent(column)}`;
 
 // ── Limitations ─────────────────────────────────────────────────────────────
-export const HAIKU_CARD: Box = { x: MARGIN_X, y: 560, w: HALF_W, h: 420 };
+
+/**
+ * The context card (revision 2, stage 3) is laid out in em: on the result beat it is the
+ * same card at a smaller font size, so the morph only scales it (no text reflows).
+ */
+export const CONTEXT_EM = 44;
+export const CONTEXT_EM_SMALL = 34;
+const CONTEXT_W_EM = 26;
+const CONTEXT_H_EM = 11;
+const contextCard = (em: number, y: number): Box => ({
+  x: (STAGE_W - CONTEXT_W_EM * em) / 2,
+  y,
+  w: CONTEXT_W_EM * em,
+  h: CONTEXT_H_EM * em,
+});
+/** L1: the context card alone, below the S4 row (the red row stays in view). */
+export const CONTEXT_CARD: Box = contextCard(
+  CONTEXT_EM,
+  CONTENT_BOTTOM - CONTEXT_H_EM * CONTEXT_EM,
+);
+/** L2: moved up and smaller, the two answers below it. */
+export const CONTEXT_CARD_SMALL: Box = contextCard(CONTEXT_EM_SMALL, CONTENT_TOP);
+const RESULT_Y = CONTEXT_CARD_SMALL.y + CONTEXT_CARD_SMALL.h + 32;
+
+export const HAIKU_CARD: Box = {
+  x: MARGIN_X,
+  y: RESULT_Y,
+  w: HALF_W,
+  h: CONTENT_BOTTOM - RESULT_Y,
+};
 export const GEMINI_CARD: Box = { ...HAIKU_CARD, x: RIGHT_SHEET.x };
 export function limitCard(i: number): Box {
   const w = (CONTENT_W - 2 * 48) / 3;

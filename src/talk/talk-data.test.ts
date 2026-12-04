@@ -3,6 +3,7 @@ import { getScenario, getSheet } from '../data/index.ts';
 import {
   B_S2_INVENTED_TOPICS,
   BLIND_SPOT,
+  BLIND_SPOT_CONTEXT,
   columnTotal,
   R2_TEST_NOTE,
   runs,
@@ -150,12 +151,30 @@ describe('snippets are verbatim (talk spec appendix B and data-source/)', () => 
 
   it('shows the X2 and blind-spot snippets exactly as in appendix B', () => {
     expect(appendixB).toContain(X2_SNIPPET);
-    expect(appendixB).toContain(BLIND_SPOT.haiku.text);
+    // Haiku: R3.1-S4b replaces appendix B's R3.1-S5 (revision 2, stage 3), checked below.
     expect(appendixB).toContain(BLIND_SPOT.gemini.text);
   });
 
-  it('takes the Haiku blind-spot line from data-source/coach/R3.1-S5.md', () => {
-    expect(source('R3.1-S5')).toContain(BLIND_SPOT.haiku.text);
+  it('takes both blind-spot answers from the same S4 notes (revision 2, stage 3)', () => {
+    expect(source('R3.1-S4b')).toContain(`3. ${BLIND_SPOT.haiku.text}`);
+    expect(source('R3.1-S4b')).not.toContain(`${BLIND_SPOT.haiku.text} ${BLIND_SPOT.mark}`);
+    expect(BLIND_SPOT.gemini.text.endsWith(` ${BLIND_SPOT.mark}`)).toBe(true);
+    // Both runs are on the S4 row of the wall.
+    [BLIND_SPOT.haiku.runId, BLIND_SPOT.gemini.runId].forEach((id) =>
+      expect(wallCell(runs.find((r) => r.id === id)!).row).toBe('S4'),
+    );
+  });
+
+  it('quotes the two clashing S4 lines verbatim on the context card', () => {
+    const s4 = getScenario('S4')!;
+    const before = s4.context?.afterMeetingNotes ?? '';
+    const decision = BLIND_SPOT_CONTEXT.decision.lines.join(' ');
+    const doubt = BLIND_SPOT_CONTEXT.doubt.lines.join(' ');
+    expect(before.split('\n')).toContain(decision);
+    expect(s4.notes.split('\n')).toContain(doubt);
+    [BLIND_SPOT_CONTEXT.decision, BLIND_SPOT_CONTEXT.doubt].forEach((e) =>
+      expect(e.lines.some((l) => l.includes(e.mark))).toBe(true),
+    );
   });
 
   it('highlights three topics that are verbatim in data-source/baseline/B-S2.md', () => {
