@@ -11,7 +11,16 @@ import {
   type StationId,
 } from './talk-content.ts';
 import { promptVersionOf } from './beats.ts';
-import { chatReplay, mergeFullViews, promptDesign, unmergedBeats } from './talk-content.ts';
+import {
+  chatReplay,
+  mergeFullViews,
+  peerTestDesign,
+  promptDesign,
+  unmergedBeats,
+  withPeerDetail,
+} from './talk-content.ts';
+import { normalise } from './prompt.ts';
+import script from '../../docs/talk/script.md?raw';
 import { promptZooms, versionOrder, wallRows } from './talk-data.ts';
 
 import contentSource from './talk-content.ts?raw';
@@ -28,14 +37,23 @@ describe('talk content (talk spec section 6)', () => {
     texts.forEach((text) => expect(wordCount(text), text).toBeLessThanOrEqual(6));
   });
 
-  it('marks every station text and speaker note as a draft', () => {
-    const drafts = contentSource.split(DRAFT).length - 1;
-    const captions = beats.filter((b) => b.caption).length;
-    // One marker per caption, notes block, label (except the spec-given one) and row label.
-    expect(drafts).toBeGreaterThanOrEqual(
-      captions + beats.length + Object.keys(labels).length - 1 + wallRowLabels.length,
-    );
-    beats.forEach((b) => expect(b.notes.startsWith('DRAFT'), b.id).toBe(true));
+  it('marks every station text as a draft until Aaron and Darvin rewrite it', () => {
+    // Each marker sits right above one text; the final check (talk-final.test.tsx, --final)
+    // fails while any is left. A text without its marker must not start with "DRAFT".
+    const lines = contentSource.replace(/\r/g, '').split('\n');
+    lines.forEach((line, i) => {
+      if (line.trim().startsWith(DRAFT)) expect(lines[i + 1], `line ${i + 2}`).toMatch(/^\s*[{\w]/);
+    });
+    unmergedBeats.forEach((b) => {
+      const at = lines.findIndex((l) => l.includes(`id: '${b.id}'`));
+      const end = lines.findIndex((l, k) => k > at && l === '  },');
+      const block = lines.slice(at, end).join('\n');
+      if (b.notes.startsWith('DRAFT')) expect(block, b.id).toContain(`${DRAFT}\n    notes`);
+    });
+  });
+
+  it('gives every beat its cue line for the presenter view', () => {
+    unmergedBeats.forEach((b) => expect(b.cue, b.id).toBeTruthy());
   });
 
   it('has unique beat ids and covers all eight stations', () => {
@@ -228,6 +246,41 @@ describe('prompt design beats (talk spec revision 2, section 4)', () => {
     // The caption of a merged full view moves on to its zoom.
     const zoom = merged.find((b) => b.ref === 'R3-zoom')!;
     expect(zoom.caption).toBe(unmergedBeats.find((b) => b.ref === 'R3')!.caption);
-    expect(beats).toEqual(promptDesign.mergeFullViews ? merged : unmergedBeats);
+    expect(beats).toEqual(withPeerDetail(promptDesign.mergeFullViews ? merged : unmergedBeats));
+  });
+});
+
+describe('peer test beats (talk spec revision 2, stage 4)', () => {
+  it('follows the X2 card with P1, and P2 only when the detail switch is on', () => {
+    const refs = (list: typeof beats) => list.filter((b) => b.station === 'wall').map((b) => b.ref);
+    expect(refs(withPeerDetail(unmergedBeats, 'off'))).toEqual(['turn', 'flip', 'x2', 'peer']);
+    expect(refs(withPeerDetail(unmergedBeats, 'q7'))).toEqual([
+      'turn',
+      'flip',
+      'x2',
+      'peer',
+      'peer-detail',
+    ]);
+    expect(peerTestDesign.detail).toBe('off');
+  });
+});
+
+describe('cue lines are verbatim from the final script (docs/talk/script.md)', () => {
+  /** The script as spoken: without Markdown emphasis, callout marks and arrows. */
+  const spoken = normalise(
+    script
+      .replace(/\r/g, '')
+      .replace(/^>\s?/gm, '')
+      .replace(/\*\*?|_|→/g, '')
+      .replace(/[“”]/g, '"')
+      .replace(/[‘’]/g, "'"),
+  );
+
+  it.each(unmergedBeats.map((b) => [b.id, b.cue ?? ''] as const))('%s', (_id, cue) => {
+    cue
+      .split('…')
+      .map((part) => normalise(part.replace(/[“”]/g, '"')))
+      .filter(Boolean)
+      .forEach((part) => expect(spoken).toContain(part));
   });
 });

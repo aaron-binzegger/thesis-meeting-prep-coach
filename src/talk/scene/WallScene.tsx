@@ -1,4 +1,5 @@
 import { Check, X } from 'lucide-react';
+import { PeerCard, PeerDetail } from './PeerTest.tsx';
 import type { Rect } from '../stage.ts';
 import { blindSpotLabels, labels, wallRowLabels } from '../talk-content.ts';
 import {
@@ -21,7 +22,7 @@ import {
   emptyCells,
   GEMINI_CARD,
   HAIKU_CARD,
-  PEER_BAR,
+  PEER_DETAIL,
   ROW_SEPARATOR,
   rowLabel,
   S4_BAND,
@@ -126,14 +127,17 @@ export function WallScene({ beat }: SceneProps) {
   const ref = beat.station === 'wall' ? beat.ref : `limit-${beat.ref}`;
   const flipped = ref !== 'turn';
   const x2 = ref === 'x2';
+  const peer = ref === 'peer' || ref === 'peer-detail';
   const blind = ref === 'limit-row' || ref === 'limit-context' || ref === 'limit-blind-spot';
   const context = ref === 'limit-context';
   const cards = ref === 'limit-blind-spot';
   // From the context beat on, the S4 row dims too: only the cards are in front.
   const deep = context || cards;
   const dimRun = (run: Run) =>
-    (x2 && run.id !== X2_RUN_ID) || (blind && (deep || wallCell(run).row !== BLIND_SPOT_ROW));
-  const dimAll = x2 || blind;
+    (x2 && run.id !== X2_RUN_ID) ||
+    peer ||
+    (blind && (deep || wallCell(run).row !== BLIND_SPOT_ROW));
+  const dimAll = x2 || peer || blind;
 
   return (
     <>
@@ -242,18 +246,16 @@ export function WallScene({ beat }: SceneProps) {
           </figcaption>
           <blockquote className={styles.quote}>“{X2_SNIPPET}”</blockquote>
         </Obj>
+      ) : peer ? (
+        // P1: the X2 card shrinks into the peer test card (same object, new content).
+        <PeerCard />
       ) : (
-        (ref === 'flip' || ref === 'peer') && (
-          <Ghosts names={['x2card']} rect={tileRect(runById(X2_RUN_ID))} />
-        )
+        ref === 'flip' && <Ghosts names={['x2card']} rect={tileRect(runById(X2_RUN_ID))} />
       )}
 
-      {ref === 'peer' && (
-        <Obj name="peer" rect={PEER_BAR} className={styles.peer}>
-          <p className={styles.peerLabel}>{labels.peerTest}</p>
-          <div className={styles.peerTrack} aria-hidden="true" />
-        </Obj>
-      )}
+      {/* P2: one line grows out of the bottom of the card (only with the detail switch on). */}
+      {ref === 'peer-detail' && <PeerDetail />}
+      {ref === 'peer' && <Ghosts names={['peer-detail']} rect={{ ...PEER_DETAIL, h: 8 }} />}
 
       {/* The row label "S4" grows into the context card. */}
       {ref === 'limit-row' && <Ghosts names={['blind-context']} rect={rowLabel(BLIND_SPOT_ROW)} />}

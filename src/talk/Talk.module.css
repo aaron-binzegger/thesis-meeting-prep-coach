@@ -5,6 +5,8 @@
   --talk-pass: #1e6a48;
   --talk-pass-tint: #e3f1e8;
   --talk-fail-tint: #fbeceb;
+  /* Peer test: the plain AI segment (neutral grey) and the outline of "neither". */
+  --talk-neutral: #c3c9d4;
   position: fixed;
   inset: 0;
   overflow: hidden;

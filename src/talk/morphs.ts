@@ -129,9 +129,19 @@ export function transitionCss(from: Beat, to: Beat, ctx: { noteField: Rect | nul
     }
   }
 
-  // The peer test bar grows out of the heading line.
-  if (to.id === 'wall-peer' && from.id !== 'wall-peer') {
-    css.push(enter('peer', 'morph-grow-x', 200, 'left center'));
+  // Peer test (revision 2, stage 4): the X2 card shrinks into the peer test card (its
+  // content swaps without overlap), then the bar grows from the left.
+  if ((from.ref === 'x2') !== (to.ref === 'x2') && (from.ref === 'peer' || to.ref === 'peer')) {
+    css.push(`
+::view-transition-old(x2card) { animation-name: morph-out-early; mix-blend-mode: normal; }
+::view-transition-new(x2card) { animation-name: morph-in-late; mix-blend-mode: normal; }`);
+  }
+  if (to.ref === 'peer' && from.ref !== 'peer' && from.ref !== 'peer-detail') {
+    css.push(enter('peer-bar', 'morph-grow-x', 320, 'left center'));
+  }
+  // P2: the one detail line grows down out of the card.
+  if (from.ref === 'peer' && to.ref === 'peer-detail') {
+    css.push(enter('peer-detail', 'morph-flip-in', 120, 'top center'));
   }
 
   // Limitation 1 (revision 2, stage 3): the context card grows out of the row label "S4";

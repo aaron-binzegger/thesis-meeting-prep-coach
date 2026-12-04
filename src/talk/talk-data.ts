@@ -375,3 +375,71 @@ export const CHAT_RUN = (() => {
 
 /** The scenario whose sheet is the thread of the talk (Luca, no idea yet). */
 export const THREAD_SCENARIO_ID = 'S2';
+
+// ── Peer test (talk spec revision 2, stage 4) ──────────────────────────────
+
+/** Q7 answer options of the survey, verbatim (Survey Spec – Peer Test App, section 3). */
+export const Q7_PARTS = [
+  'What I bring',
+  'agenda',
+  'ranked questions',
+  'Verify first',
+  'Your supervisor decides',
+  'next step',
+] as const;
+
+export interface PeerTest {
+  /**
+   * 'PLACEHOLDER' while the survey is open: the slide shows a "placeholder" tag and
+   * `npm run talk:check -- --final` fails. Set to 'final' together with the real numbers.
+   */
+  status: 'PLACEHOLDER' | 'final';
+  /** Complete responses (test responses excluded). */
+  n: number;
+  /** Q3 "Which sheet would you take into the meeting?": coach / plain AI (B-S2) / neither. */
+  coach: number;
+  plainAi: number;
+  neither: number;
+  /** Optional (beat P2). Q7: the most named part of the coach's sheet and how often. */
+  q7Top?: { part: (typeof Q7_PARTS)[number]; count: number };
+  /** Optional (beat P2). Q5 "Does either sheet make a decision …?", per answer. */
+  q5?: { coach: number; plainAi: number; both: number; neither: number; notSure: number };
+  /** Optional (beat P2). Mean of Q2 (before, all) and Q4 (after, those who chose the coach), 1–5. */
+  q2Mean?: number;
+  q4Mean?: number;
+}
+
+/**
+ * THE PEER TEST NUMBERS. Only this block changes when the survey summary is in.
+ * PLACEHOLDER: made-up numbers so the layout can be built; not a result.
+ */
+export const peerTest: PeerTest = {
+  status: 'PLACEHOLDER',
+  n: 6,
+  coach: 4,
+  plainAi: 1,
+  neither: 1,
+  q7Top: { part: 'ranked questions', count: 3 },
+  q5: { coach: 0, plainAi: 4, both: 0, neither: 1, notSure: 1 },
+  q2Mean: 2,
+  q4Mean: 4,
+};
+
+/** The plain AI sheet of the survey is the same answer the chat window streams (B-S2). */
+export const PEER_BASELINE_RUN_ID = 'B-S2';
+/** The coach sheet of the survey (R3.1-S2, the thread of the talk). */
+export const PEER_COACH_RUN_ID = 'R3.1-S2';
+
+/** Below this n the slide shows counts ("4 of 6"), never percentages (small sample honesty). */
+export const PEER_PERCENT_FROM_N = 10;
+
+/** How a share is written on the slide: "4 of 6" below n = 10, else a whole percentage. */
+export function peerShare(count: number, n: number = peerTest.n): string {
+  if (n < PEER_PERCENT_FROM_N) return `${count} of ${n}`;
+  return `${Math.round((count / n) * 100)} %`;
+}
+
+/** The big number on the coach segment: always "x of n", so n is always in view. */
+export function peerCount(count: number, n: number = peerTest.n): string {
+  return `${count} of ${n}`;
+}

@@ -175,7 +175,12 @@ export const S4_BAND: Box = {
 };
 
 export const X2_CARD: Rect = { x: 420, y: 300, w: 1080 };
-export const PEER_BAR: Box = { x: 1060, y: 60, w: 764, h: 88 };
+/**
+ * Peer test (revision 2, stage 4): the X2 card shrinks into this card with one bar. On P2
+ * the card stays and one line grows below it.
+ */
+export const PEER_CARD: Box = { x: 300, y: 300, w: 1320, h: 330 };
+export const PEER_DETAIL: Box = { x: 300, y: PEER_CARD.y + PEER_CARD.h + 28, w: 1320, h: 120 };
 
 /** One column of tiles (rows S1–X4): the unit that spreads out and flips. */
 export function wallColumnBox(column: ColumnId): Box {
