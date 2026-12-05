@@ -1,0 +1,1201 @@
+/*
+ * Objects on the talk stage (stage pixels, 1920 × 1080). Everything is flat and straight;
+ * only the crumpled note lies at a small angle. Nothing here transitions: the morph
+ * between beats is done by the browser on snapshots (talk-morph.css).
+ *
+ * Type scale: 110 title · 64 heading · 56 card text · 38 quote · 28 label · 22 small.
+ */
+
+.obj {
+  position: absolute;
+  box-sizing: border-box;
+}
+
+.ghost {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Shared marks ---------------------------------------------------------------- */
+
+.heading {
+  display: flex;
+  align-items: center;
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 64px;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+.paper,
+.promptSheet,
+.promiseCard,
+.limitCard,
+.blindCard,
+.x2Card {
+  background: var(--paper);
+  border-radius: var(--radius-paper);
+  box-shadow:
+    0 1px 0 var(--paper-edge),
+    0 18px 40px -22px rgb(27 36 64 / 30%),
+    0 3px 8px rgb(27 36 64 / 7%);
+}
+
+.quote {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 38px;
+  line-height: 1.35;
+  color: var(--ink);
+}
+
+.runId {
+  font-family: var(--font-sans);
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--ink-muted);
+}
+
+.autoFit {
+  --fit: 1;
+}
+
+/* Inside an AutoFit box, sizes scale with --fit. */
+.autoFit .quote {
+  font-size: calc(var(--fit) * 38px);
+}
+
+/* The note ------------------------------------------------------------------- */
+
+.noteObj {
+  filter: drop-shadow(0 18px 22px rgb(27 36 64 / 20%)) drop-shadow(0 2px 3px rgb(27 36 64 / 16%));
+  transform: rotate(-5deg);
+}
+
+.note {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background:
+    linear-gradient(90deg, transparent 84px, var(--margin-red) 84px 86px, transparent 86px),
+    repeating-linear-gradient(transparent 0 46px, var(--ruling) 46px 48px), #fbfaf6;
+  clip-path: polygon(
+    4% 9%,
+    22% 2%,
+    47% 7%,
+    71% 1%,
+    96% 8%,
+    91% 34%,
+    99% 62%,
+    93% 95%,
+    64% 90%,
+    37% 98%,
+    7% 93%,
+    1% 51%
+  );
+}
+
+.handwriting {
+  margin: 0;
+  padding: 96px 44px 0 110px;
+  font-family: var(--font-serif);
+  font-size: 30px;
+  font-style: italic;
+  line-height: 48px;
+  color: #23305a;
+  white-space: pre-wrap;
+}
+
+.creases {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(112deg, transparent 29%, rgb(27 36 64 / 9%) 30%, rgb(255 255 255 / 0%) 34%),
+    linear-gradient(
+      64deg,
+      transparent 50%,
+      rgb(255 255 255 / 70%) 51%,
+      rgb(27 36 64 / 8%) 53%,
+      transparent 57%
+    ),
+    linear-gradient(168deg, transparent 38%, rgb(27 36 64 / 7%) 40%, transparent 45%),
+    linear-gradient(17deg, transparent 64%, rgb(27 36 64 / 10%) 65%, transparent 69%),
+    radial-gradient(circle at 30% 70%, rgb(27 36 64 / 8%), transparent 40%),
+    radial-gradient(circle at 75% 25%, rgb(27 36 64 / 6%), transparent 35%);
+}
+
+/* The note, flat on Luca's notes field; it fades once it has landed. */
+.noteFlat {
+  overflow: hidden;
+  background: repeating-linear-gradient(transparent 0 30px, var(--ruling) 30px 31px), #fbfaf6;
+  border-radius: 6px;
+  box-shadow: 0 0 0 1px var(--paper-edge);
+  animation: note-settle 300ms ease 900ms both;
+  pointer-events: none;
+}
+
+@keyframes note-settle {
+  to {
+    opacity: 0;
+  }
+}
+
+.noteFlatText {
+  margin: 0;
+  padding: 10px 14px;
+  font-family: var(--font-sans);
+  font-size: 19px;
+  line-height: 31px;
+  color: var(--ink);
+  white-space: pre-wrap;
+}
+
+.titleName {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 110px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.presenters {
+  margin: 48px 0 0;
+  font-family: var(--font-sans);
+  font-size: 44px;
+  color: var(--ink-muted);
+}
+
+.endSheet {
+  display: flex;
+  justify-content: center;
+}
+
+.closing {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 84px;
+  font-weight: 600;
+  line-height: 1.08;
+  color: var(--ink);
+}
+
+.qrs {
+  display: flex;
+  gap: 40px;
+}
+
+.qr {
+  display: grid;
+  gap: 16px;
+  justify-items: center;
+  margin: 0;
+  padding: 18px;
+  background: var(--paper);
+  border-radius: var(--radius-paper);
+  box-shadow: 0 10px 26px -12px rgb(27 36 64 / 30%);
+}
+
+.qr figcaption {
+  font-family: var(--font-sans);
+  font-size: 32px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+/* The live app ----------------------------------------------------------------- */
+
+.app {
+  position: absolute;
+  overflow: hidden;
+  background: var(--desk);
+  border-radius: var(--radius-paper);
+  box-shadow:
+    0 1px 0 var(--paper-edge),
+    0 24px 50px -26px rgb(27 36 64 / 35%);
+}
+
+.appLayer {
+  position: absolute;
+  inset: 0;
+}
+
+.frame {
+  display: block;
+  border: 0;
+  transform-origin: top left;
+  background: var(--desk);
+}
+
+/* The prep sheet (app component), cropped at a section boundary -------------- */
+
+.sheetHalves {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  width: 100%;
+}
+
+.sheetWindow {
+  overflow: hidden;
+}
+
+.sheetScale {
+  transform-origin: top left;
+}
+
+/* Chat window (revision 2, stage 2) ------------------------------------------ */
+
+.chatWindow {
+  overflow: hidden;
+  font-family: var(--font-sans);
+  font-size: 28px;
+  line-height: 1.5;
+  color: var(--ink);
+  background: var(--paper);
+  border-radius: var(--radius-panel);
+  box-shadow:
+    0 1px 0 var(--paper-edge),
+    0 18px 40px -22px rgb(27 36 64 / 30%),
+    0 3px 8px rgb(27 36 64 / 7%);
+}
+
+.chatHeader {
+  position: absolute;
+  inset: 0 0 auto;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 88px;
+  margin: 0;
+  font-weight: 700;
+  border-bottom: 2px solid var(--ruling);
+}
+
+.chatViewport {
+  position: absolute;
+  right: 0;
+  left: 0;
+  overflow: hidden;
+}
+
+/* The message list scrolls by transform only. */
+.chatContent {
+  position: relative;
+  margin: 0 auto;
+  padding: 32px 0 48px;
+  will-change: transform;
+}
+
+.chatBubble,
+.chatPrompt {
+  box-sizing: border-box;
+  width: fit-content;
+  padding: 20px 28px;
+  border-radius: 28px;
+}
+
+.chatBubble {
+  margin: 0 0 40px auto;
+  background: #eef0f5;
+}
+
+/* Same width in the input field and in the bubble: the text keeps its line breaks. */
+.chatPromptText {
+  flex: none;
+  width: 1040px;
+  max-width: none;
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+.chatAnswer p {
+  max-width: none;
+  margin: 0 0 0.75em;
+}
+
+.chatAnswer .chatH1 {
+  font-size: 40px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.chatList {
+  margin: 0 0 0.75em;
+  padding-left: 1.4em;
+}
+
+.chatList li {
+  margin: 0 0 0.3em;
+}
+
+/* Streaming: words (and the block they open) appear one by one, without new layout. */
+.chatAnswer[data-streaming='true'] [data-w]:not([data-on]),
+.chatAnswer[data-streaming='true'] [data-first]:not([data-on]) {
+  visibility: hidden;
+}
+
+/* The red marker on the three invented topics (scaleX, staggered). */
+.chatTopic {
+  position: relative;
+  isolation: isolate;
+}
+
+.chatTopic::before {
+  position: absolute;
+  inset: -2px -14px -2px -48px;
+  z-index: -1;
+  content: '';
+  background: #fbeceb;
+  box-shadow: inset 6px 0 0 var(--must);
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+
+.chatTopic[data-marked='true'] {
+  color: var(--must);
+}
+
+.chatTopic[data-marked='true']::before {
+  transform: scaleX(1);
+}
+
+.chatWindow[data-animate='true'] .chatTopic[data-marked='true'] {
+  transition: color 0s linear calc(var(--mark-delay) + var(--i) * var(--mark-stagger));
+}
+
+.chatWindow[data-animate='true'] .chatTopic[data-marked='true']::before {
+  transition: transform var(--mark-ms) var(--morph-ease)
+    calc(var(--mark-delay) + var(--i) * var(--mark-stagger));
+}
+
+.chatInputBox {
+  position: absolute;
+}
+
+.chatInput {
+  display: flex;
+  gap: 16px;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: 0 18px 0 4px;
+  background: var(--paper);
+  border: 2px solid var(--ruling);
+  border-radius: 28px;
+  box-shadow: 0 6px 18px -10px rgb(27 36 64 / 25%);
+}
+
+.chatPlaceholder {
+  padding: 20px 28px;
+  color: var(--ink-muted);
+}
+
+.chatSend {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  margin: 15px 0;
+  color: var(--paper);
+  background: var(--ink);
+  border-radius: 50%;
+}
+
+.chatSend[data-sent='true'] {
+  color: var(--ink-muted);
+  background: var(--ruling);
+}
+
+/* Promises: the window fades back, only the three topic lines stay. */
+.chatWindow[data-faded='true'] {
+  background: transparent;
+  box-shadow: none;
+}
+
+.chatWindow[data-faded='true'] :is(.chatHeader, .chatInput, .chatBubble),
+.chatWindow[data-faded='true'] .chatAnswer > :not([data-topics]) {
+  opacity: 0.16;
+}
+
+/* Promises -------------------------------------------------------------------- */
+
+.promiseList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.promiseCard {
+  display: grid;
+  grid-template-columns: 56px 110px 1fr;
+  gap: 28px;
+  align-items: center;
+  padding: 0 48px;
+  border-left: 10px solid var(--accent);
+}
+
+.promiseNumber {
+  font-family: var(--font-serif);
+  font-size: 56px;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+.promiseIcon {
+  color: var(--accent);
+}
+
+.promiseText {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 56px;
+  font-weight: 600;
+  line-height: 1.08;
+  color: var(--ink);
+}
+
+/* Five versions: one card ------------------------------------------------------ */
+
+.timeline {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.timelineLine {
+  background: var(--ruling);
+}
+
+.timelineLabel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-sans);
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
+.timelineLabel[data-active='true'] {
+  color: var(--ink);
+}
+
+.timelineDot {
+  background: var(--accent);
+  border-radius: 50%;
+}
+
+/* The prompt sheet (revision 2, stage 1) ----------------------------------------
+ * Laid out at its zoomed size (40 px text) and scaled down for the full view, so the
+ * text stays sharp when the camera zooms in. Only transform and opacity transition, and
+ * only for camera moves within a version (data-move); between versions the morph moves it.
+ */
+
+.promptClip {
+  overflow: hidden;
+}
+
+.promptSheet {
+  position: absolute;
+  top: 0;
+  left: 0;
+  box-sizing: border-box;
+  transform-origin: 0 0;
+}
+
+.promptSheet[data-move='true'] {
+  transition: transform var(--morph-ms) var(--morph-ease);
+}
+
+.promptText {
+  padding: 48px 64px;
+  font-family: var(--talk-mono);
+  font-size: 40px;
+  line-height: 48px;
+  color: var(--ink);
+  white-space: pre;
+}
+
+.promptLine {
+  height: 48px;
+}
+
+/* New compared with the previous version: a light marker. */
+.promptLine[data-new] > span:last-child {
+  --marker: color-mix(in srgb, var(--highlighter) 55%, transparent);
+
+  background: var(--marker);
+  box-shadow:
+    -6px 0 0 var(--marker),
+    6px 0 0 var(--marker);
+}
+
+/* Outside the zoomed passage the sheet dims (a paper-coloured veil, opacity only). */
+.promptVeil {
+  position: absolute;
+  right: 0;
+  left: 0;
+  background: var(--paper);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.promptVeil[data-on='true'] {
+  opacity: 0.62;
+}
+
+.promptFrame {
+  position: absolute;
+  border: 3px solid var(--accent);
+  border-radius: 10px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.promptFrame[data-on='true'] {
+  opacity: 1;
+}
+
+.promptSheet[data-move='true'] .promptVeil,
+.promptSheet[data-move='true'] .promptFrame {
+  transition: opacity var(--morph-ms) var(--morph-ease);
+}
+
+/* Baseline: the two output quotes below the readable prompt. */
+.baselineQuotes {
+  display: grid;
+  gap: 16px;
+}
+
+.baselineQuotes .quotes {
+  grid-template-columns: 1fr 1fr;
+  gap: 48px;
+}
+
+.quotes {
+  display: grid;
+  gap: 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.quotes blockquote {
+  padding-left: 24px;
+  border-left: 5px solid var(--ruling);
+}
+
+/* R2: Aaron's test note, handwritten style, next to the sheet. */
+.testNote {
+  margin: 0;
+  padding: 20px 28px;
+  font-family: var(--font-serif);
+  font-size: 44px;
+  font-style: italic;
+  line-height: 1.25;
+  color: var(--ink);
+  background: var(--highlighter);
+  border-radius: 4px;
+  box-shadow: 0 10px 22px -12px rgb(27 36 64 / 35%);
+}
+
+.testNote[data-enter='true'] {
+  animation: note-in 500ms var(--morph-ease) 350ms both;
+}
+
+@keyframes note-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+
+.testNoteLabel {
+  display: block;
+  margin-bottom: 8px;
+  font-family: var(--font-sans);
+  font-size: 26px;
+  font-style: normal;
+  font-weight: 700;
+}
+
+.marks {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mark {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  font-family: var(--font-sans);
+  font-size: 30px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.markIcon {
+  margin-left: 4px;
+}
+
+.mark[data-kept='true'] .markIcon {
+  color: var(--talk-pass);
+}
+
+.mark[data-kept='false'] .markIcon {
+  color: var(--must);
+}
+
+/* The fact sheet we had built: lies next to the R2 prompt. */
+.factSheet {
+  display: grid;
+  gap: 14px;
+  align-content: start;
+  padding: 24px 26px;
+  font-family: var(--font-sans);
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--ink);
+  background: #fbfaf6;
+  border-radius: var(--radius-paper);
+  box-shadow: 0 10px 22px -10px rgb(27 36 64 / 40%);
+}
+
+/* Only on the click: it crumples and drops off, slowly enough to notice. */
+.factSheet[data-drop='true'] {
+  animation: fact-sheet-drop 1100ms var(--morph-ease) both;
+}
+
+.factSheet i {
+  display: block;
+  height: 6px;
+  background: var(--ruling);
+  border-radius: 3px;
+}
+
+@keyframes fact-sheet-drop {
+  0% {
+    opacity: 1;
+    transform: none;
+  }
+
+  45% {
+    opacity: 1;
+    transform: scale(0.42, 0.34) rotate(-12deg);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translateY(560px) scale(0.3) rotate(-28deg);
+  }
+}
+
+/* The wall ------------------------------------------------------------------- */
+
+.colHeader {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  font-family: var(--font-sans);
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--ink);
+}
+
+.colSub {
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+.rowLabel {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  font-family: var(--font-sans);
+  font-size: 22px;
+  line-height: 1.15;
+  color: var(--ink-muted);
+}
+
+.rowLabel strong {
+  font-size: 24px;
+  color: var(--ink);
+}
+
+.rowLabel[data-lit='true'] {
+  color: var(--ink);
+}
+
+.rowSeparator {
+  background: var(--paper-edge);
+}
+
+.wallColumn {
+  overflow: visible;
+}
+
+.emptyCell {
+  border: 2px dotted var(--paper-edge);
+  border-radius: 6px;
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  color: var(--ink-muted);
+  background: var(--paper);
+  border: 2px solid var(--paper-edge);
+  border-radius: 6px;
+}
+
+.tile[data-pass='true'] {
+  color: var(--talk-pass);
+  background: var(--talk-pass-tint);
+  border-color: var(--talk-pass);
+}
+
+.tile[data-pass='false'] {
+  color: var(--must);
+  background: var(--talk-fail-tint);
+  border-color: var(--must);
+}
+
+.tileResult {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  font-family: var(--font-sans);
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.tileId {
+  font-family: var(--font-sans);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--ink);
+}
+
+[data-dim='true'] {
+  opacity: 0.2;
+}
+
+.totalsLabel,
+.total {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-sans);
+  font-size: 32px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.totalsLabel {
+  justify-content: flex-start;
+  color: var(--ink-muted);
+}
+
+.s4band {
+  background: var(--talk-fail-tint);
+  border-radius: 10px;
+  box-shadow: inset 0 0 0 2px var(--must);
+}
+
+.x2Card {
+  display: grid;
+  gap: 24px;
+  padding: 40px 56px 48px;
+  border-top: 10px solid var(--talk-pass);
+}
+
+.x2Head {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  font-family: var(--font-sans);
+  font-size: 34px;
+  font-weight: 700;
+  color: var(--talk-pass);
+}
+
+/* Peer test (revision 2, stage 4) ------------------------------------------- */
+
+.peerCard {
+  display: grid;
+  gap: 28px;
+  align-content: start;
+  margin: 0;
+  padding: 36px 56px 40px;
+  background: var(--paper);
+  border-top: 10px solid var(--talk-pass);
+  border-radius: var(--radius-paper);
+  box-shadow:
+    0 1px 0 var(--paper-edge),
+    0 18px 40px -22px rgb(27 36 64 / 30%),
+    0 3px 8px rgb(27 36 64 / 7%);
+}
+
+.peerTop {
+  display: flex;
+  gap: 28px;
+  align-items: baseline;
+  font-family: var(--font-sans);
+}
+
+/* At least 40 px on a 1280 × 720 screen (stage × 2/3). */
+.peerBig {
+  font-size: 96px;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--talk-pass);
+  font-variant-numeric: tabular-nums;
+}
+
+.peerN {
+  font-size: 32px;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
+.peerBar {
+  display: flex;
+  gap: 6px;
+  height: 72px;
+}
+
+.peerSegment {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  min-width: 64px;
+  padding: 0 16px;
+  border-radius: 8px;
+}
+
+.peerSegment[data-segment='coach'],
+.peerKey[data-segment='coach'] {
+  color: var(--paper);
+  background: var(--talk-pass);
+}
+
+.peerSegment[data-segment='plainAi'],
+.peerKey[data-segment='plainAi'] {
+  color: var(--ink);
+  background: var(--talk-neutral);
+}
+
+.peerSegment[data-segment='neither'],
+.peerKey[data-segment='neither'] {
+  color: var(--ink-muted);
+  background: var(--paper);
+  box-shadow: inset 0 0 0 3px var(--talk-neutral);
+}
+
+.peerLegend {
+  display: flex;
+  gap: 48px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.peerLegend li {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  font-family: var(--font-sans);
+}
+
+.peerKey {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 6px;
+}
+
+/* Labels at least 18 px on a 1280 × 720 screen. */
+.peerLabel {
+  font-size: 30px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.peerValue {
+  font-size: 30px;
+  font-weight: 800;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.peerPlaceholder {
+  position: absolute;
+  top: 20px;
+  right: 24px;
+  padding: 4px 14px;
+  font-family: var(--font-sans);
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: var(--must);
+  text-transform: uppercase;
+  border: 3px solid var(--must);
+  border-radius: var(--radius-pill);
+}
+
+.peerDetail {
+  display: flex;
+  gap: 24px;
+  align-items: center;
+  padding: 0 56px;
+  font-family: var(--font-sans);
+  background: var(--paper);
+  border-radius: var(--radius-paper);
+  box-shadow:
+    0 1px 0 var(--paper-edge),
+    0 3px 8px rgb(27 36 64 / 7%);
+}
+
+.peerDetailLabel {
+  font-size: 32px;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+.peerDetailValue {
+  font-size: 40px;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+/* Limitations -------------------------------------------------------------- */
+
+.blindCard {
+  display: grid;
+  gap: 22px;
+  align-content: start;
+  margin: 0;
+  padding: 36px 44px;
+  border-top: 10px solid var(--must);
+}
+
+.blindCard[data-pass='true'] {
+  border-top-color: var(--talk-pass);
+}
+
+.blindHead {
+  display: flex;
+  gap: 20px;
+  align-items: baseline;
+}
+
+.blindModel {
+  font-family: var(--font-serif);
+  font-size: 48px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.blindVerdict {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  margin-left: auto;
+  font-family: var(--font-sans);
+  font-size: 30px;
+  font-weight: 700;
+  color: var(--must);
+}
+
+.blindCard[data-pass='true'] .blindVerdict {
+  color: var(--talk-pass);
+}
+
+.blindCard .quote {
+  font-size: 34px;
+}
+
+.limitCard {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  padding: 56px 48px;
+  border-top: 10px solid var(--accent);
+}
+
+.limitIcon {
+  color: var(--accent);
+}
+
+.limitTitle {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 56px;
+  font-weight: 600;
+  line-height: 1.08;
+  color: var(--ink);
+}
+
+.limitModels,
+.limitNumbers {
+  display: grid;
+  gap: 18px;
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 34px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.limitModels span {
+  display: inline-flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.limitModels [data-pass='true'] {
+  color: var(--talk-pass);
+}
+
+.limitModels [data-pass='false'] {
+  color: var(--must);
+}
+
+.limitTotal {
+  display: inline-block;
+}
+
+/* Limitation 1, context and answers (revision 2, stage 3) ---------------------- */
+
+/* Deeper dim from the context beat on: only the cards are in front. */
+.s4band[data-deep='true'] {
+  opacity: 0.35;
+}
+
+/* The student's notes: the look of the crumpled note. Sized in em (see layout.ts). */
+.contextCard {
+  margin: 0;
+  background:
+    linear-gradient(
+      90deg,
+      transparent 1.3em,
+      var(--margin-red) 1.3em calc(1.3em + 2px),
+      transparent calc(1.3em + 2px)
+    ),
+    #fbfaf6;
+  border-radius: var(--radius-paper);
+  box-shadow:
+    0 1px 0 var(--paper-edge),
+    0 18px 40px -22px rgb(27 36 64 / 30%),
+    0 3px 8px rgb(27 36 64 / 7%);
+}
+
+.contextBody {
+  position: relative;
+  display: grid;
+  gap: 0.95em;
+  align-content: center;
+  height: 100%;
+  padding: 0 1.4em 0 2em;
+  box-sizing: border-box;
+}
+
+.contextExcerpt {
+  display: grid;
+  gap: 0.2em;
+}
+
+.contextLabel {
+  margin: 0;
+  font-family: var(--font-sans);
+  /* At least 16 px on a 1280 × 720 screen, also on the small card (L2). */
+  font-size: max(0.62em, 24px);
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: var(--ink-muted);
+}
+
+.contextText {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-style: italic;
+  line-height: 1.4;
+  color: #23305a;
+}
+
+.contextLine {
+  display: block;
+  width: fit-content;
+  white-space: nowrap;
+}
+
+/* One marker for "the doubt", "the decision" and Gemini's flag, so the eye links them. */
+.marker {
+  --marker: color-mix(in srgb, var(--highlighter) 70%, transparent);
+
+  color: inherit;
+  background: var(--marker);
+  border-radius: 0.12em;
+  box-shadow:
+    -0.15em 0 0 var(--marker),
+    0.15em 0 0 var(--marker);
+}
+
+.contextLink {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  color: #23305a;
+  pointer-events: none;
+}
+
+.contextLink path {
+  stroke: currentColor;
+  stroke-width: 3px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Haiku: no marker. An empty, dashed slot of the same size where Gemini's sits. */
+.markerSlot {
+  display: inline-block;
+  border: 3px dashed var(--must);
+  border-radius: 0.12em;
+  line-height: 1.1;
+}
+
+.markerSlot > [aria-hidden='true'] {
+  visibility: hidden;
+}

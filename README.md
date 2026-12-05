@@ -100,6 +100,10 @@ npm run dev
 | `npm run typecheck`    | Run the TypeScript compiler without emitting  |
 | `npm run test`         | Run the Vitest test suite once                |
 | `npm run test:watch`   | Run Vitest in watch mode                      |
+| `npm run talk:export`  | Export every beat of the talk as PNG and PDF  |
+
+The final talk runs inside the app at `/#/talk` (presenter view: `/#/talk/presenter`).
+See [docs/talk/README.md](docs/talk/README.md).
 
 ## Project structure
 
@@ -111,10 +115,12 @@ src/
 ├─ types/        data model (prep-sheet.ts)
 ├─ state/        in-memory session (no browser storage)
 ├─ styles/       tokens, global and print styles
+├─ talk/         talk mode: canvas, stations, presenter view, talk texts
 ├─ App.tsx       routes (HashRouter)
 └─ main.tsx      entry point
 data-source/     verbatim test outputs (coach runs and baselines)
-docs/            spec, prompts, skill, evaluation, AI-use disclosure, screenshots
+docs/            spec, prompts, skill, evaluation, AI-use disclosure, screenshots, talk
+scripts/         talk backup export
 .github/         CI, deploy workflow, PR template
 ```
 

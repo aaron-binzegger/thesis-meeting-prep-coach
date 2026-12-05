@@ -1,0 +1,276 @@
+/* Presenter view: laptop screen, readable at a glance. */
+
+.page {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  min-height: 100vh;
+  padding: 20px 28px;
+  font-family: var(--font-sans);
+  color: var(--ink);
+  background: var(--desk);
+}
+
+.top {
+  display: flex;
+  gap: 24px;
+  align-items: baseline;
+  margin-bottom: 16px;
+}
+
+.heading {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: var(--step-2);
+}
+
+.position {
+  flex: 1;
+  margin: 0;
+  font-size: var(--step-0);
+  color: var(--ink-muted);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(320px, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+@media (width < 900px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.now,
+.clock,
+.nextBox,
+.table {
+  background: var(--paper);
+  border-radius: var(--radius-panel);
+  box-shadow: var(--shadow-paper);
+}
+
+.now {
+  padding: 24px 28px;
+}
+
+.kicker {
+  margin: 0 0 6px;
+  font-size: var(--step--1);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-align: left;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.beatTitle {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: var(--step-3);
+  line-height: var(--leading-tight);
+}
+
+.speaker {
+  display: inline-block;
+  margin: 14px 0 0;
+  padding: 4px 14px;
+  font-size: var(--step-1);
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-pill);
+}
+
+.speaker[data-speaker='Aaron'] {
+  background: #c9f4f4;
+}
+
+.speaker[data-speaker='Darvin'] {
+  background: #c8f2dc;
+}
+
+.speaker[data-speaker='Aaron & Darvin'] {
+  background: var(--tint);
+}
+
+.cue {
+  margin: 12px 0 0;
+  padding: 10px 14px;
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.4;
+  background: var(--highlighter);
+  border-radius: 6px;
+}
+
+.caption {
+  margin: 12px 0 0;
+  font-size: var(--step-0);
+  color: var(--ink-muted);
+}
+
+.notes {
+  margin-top: 20px;
+  padding-top: 16px;
+  font-size: 1.5rem;
+  line-height: 1.5;
+  border-top: 2px solid var(--ruling);
+}
+
+.notes p {
+  margin: 0 0 12px;
+}
+
+.main,
+.side {
+  display: grid;
+  gap: 16px;
+  align-content: start;
+}
+
+.clock {
+  padding: 18px 22px;
+  border: 4px solid transparent;
+}
+
+.clock[data-state='warning'] {
+  background: #fff4c2;
+  border-color: #b38600;
+}
+
+.clock[data-state='over'] {
+  color: #fff;
+  background: var(--must);
+  border-color: #7d1f17;
+}
+
+.clock[data-state='over'] .kicker {
+  color: #fff;
+}
+
+.clockValue {
+  margin: 0;
+  font-size: 4.5rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.clockState {
+  margin: 6px 0 12px;
+  font-size: var(--step-0);
+  font-weight: 700;
+}
+
+.clockButtons,
+.navButtons {
+  display: flex;
+  gap: 10px;
+}
+
+.button,
+.ghost {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--control-min);
+  padding: 0 18px;
+  font: inherit;
+  font-size: var(--step-0);
+  font-weight: 700;
+  border-radius: var(--radius-control);
+  cursor: pointer;
+}
+
+.button {
+  color: var(--on-accent);
+  background: var(--accent);
+  border: 2px solid var(--accent);
+}
+
+.button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.ghost {
+  color: var(--ink);
+  background: var(--paper);
+  border: 2px solid var(--ink);
+}
+
+.button:focus-visible,
+.ghost:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.navButtons .button {
+  flex: 1;
+}
+
+.nextBox {
+  padding: 16px 22px;
+}
+
+.nextTitle {
+  margin: 0;
+  font-size: var(--step-1);
+  font-weight: 700;
+}
+
+.nextSpeaker {
+  margin: 2px 0 0;
+  color: var(--ink-muted);
+}
+
+.table {
+  width: 100%;
+  padding: 12px 16px;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: var(--step--1);
+}
+
+.table caption {
+  padding: 12px 16px 0;
+}
+
+.table th,
+.table td {
+  padding: 6px 8px;
+  text-align: left;
+  border-bottom: 1px solid var(--ruling);
+  font-variant-numeric: tabular-nums;
+}
+
+.table tbody th {
+  font-weight: 700;
+}
+
+.table tr[data-current] {
+  background: var(--tint);
+}
+
+.table td[data-over] {
+  color: var(--must);
+  font-weight: 700;
+}
+
+.who {
+  display: block;
+  font-weight: 400;
+  color: var(--ink-muted);
+}
+
+.overTag {
+  font-weight: 700;
+}
+
+.help {
+  margin-top: 16px;
+  font-size: var(--step--1);
+  color: var(--ink-muted);
+}

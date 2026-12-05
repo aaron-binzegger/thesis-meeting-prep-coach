@@ -44,6 +44,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Peer test section on How it works, marked "Results coming soon".
 - Screenshots of the main screens in `docs/screenshots/`.
 - Complete README: focus, prompt workflow, use in your own AI, evaluation in short, limitations, privacy, AI use and screenshots.
+- Talk mode (`/#/talk`): the final presentation in the app's design. Every beat is a flat layout and the same objects morph from beat to beat (View Transitions): the crumpled note lands in the live app, the app shrinks into a chat window with the plain prompt, the three invented topics become the three promises and then the marks on one version card, the card multiplies into the wall of 39 runs, and everything folds back into the note that unfolds into the prep sheet.
+- The real prompts in the talk (talk spec revision 2, stage 1): the version card is now a prompt sheet with the verbatim text of each version from `docs/prompts/`. New lines against the previous version carry a light marker, the camera zooms onto the passage being talked about (11 clicks, with a switch to merge the full views of R1, R3 and R3.1 into their zoom), the HSLU fact sheet lies next to R2 until a click drops it, and Aaron's test note appears next to the sheet. The presenter view shows the spoken cue of each beat.
+- The chat window in the talk (talk spec revision 2, stage 2): instead of the side-by-side comparison, the app shrinks into the input field of a plain chat window with the baseline prompt and Luca's notes. On the click the answer streams in, a word-by-word offline replay of the logged run B-S2 (Claude Haiku, verbatim). The window then scrolls to the three invented topics, marks them red, and they lift out as the promise cards. A click during the stream only completes it. Aaron's R2 test note is now shown as a verbatim excerpt with ellipses.
+- The wall as a scenario × version matrix (talk spec revision 1): one column per version plus ChatGPT and Gemini, tiles flip to Pass / Fail column by column, and the S4 row shows the decision blind spot.
+- Context for the blind spot (talk spec revision 2, stage 3): a new click shows the two clashing lines of Mia's S4 notes (the decision from meeting 1 and the quiet doubt), marked and joined by a line, before Haiku (R3.1-S4b, now from the same notes instead of R3.1-S5: no marker, a dashed empty slot) and Gemini (R3.1-P4, marker highlighted) grow out of their cells.
+- Peer test beat in the talk (talk spec revision 2, stage 4): the X2 card shrinks into one bar with the blind-comparison answers (coach sheet, plain AI sheet B-S2, neither), "x of n" with n always shown, counts instead of percentages below n = 10, an icon and a word on every answer. The numbers live in one `peerTest` block (placeholders for now, with a visible tag); a switch adds one supporting result as a second click.
+- `npm run talk:check -- --final`: fails while the peer test placeholder or any DRAFT text is left (prints the DRAFT list by section), then builds.
+- `npm run talk:video`: backup video of the full click-through with an offline check; the final check report, screenshots at 1920×1080 and 1280×720, the PDF and the video in `docs/talk/`.
+- A cue line for every beat in the presenter view, verbatim from the final script (tested).
+- `scripts/talk-fps.mjs`: frame-rate check of every transition.
+- Presenter view (`/#/talk/presenter`) in a second window, kept in sync offline: current and next beat, speaker, speaker notes, a 7:00 countdown with colour states and per-section target versus actual time.
+- One content file for all talk texts and speaker notes (`src/talk/talk-content.ts`, marked as drafts) and verbatim run data (`src/talk/talk-data.ts`) checked against the spec and `data-source/`.
+- `npm run talk:export`: backup export of every beat as PNG and one PDF; reduced-motion fallback with cross-fades.
+- Talk docs: spec, script and `docs/talk/README.md` with the on-site checklist.
 
 ### Changed
 

@@ -11,6 +11,10 @@ import PrepSheetPage from './pages/PrepSheet/PrepSheetPage.tsx';
 import UseIt from './pages/UseIt/UseIt.tsx';
 import Welcome from './pages/Welcome/Welcome.tsx';
 
+// Talk mode: its own full-screen routes, loaded only when opened.
+const TalkPage = lazy(() => import('./talk/TalkPage.tsx'));
+const PresenterPage = lazy(() => import('./talk/PresenterPage.tsx'));
+
 // Dev only: the branch is removed from production builds, so no styleguide chunk ships.
 const Styleguide = import.meta.env.DEV
   ? lazy(() => import('./pages/Styleguide/Styleguide.tsx'))
@@ -19,6 +23,22 @@ const Styleguide = import.meta.env.DEV
 export default function App() {
   return (
     <Routes>
+      <Route
+        path="talk"
+        element={
+          <Suspense fallback={null}>
+            <TalkPage />
+          </Suspense>
+        }
+      />
+      <Route
+        path="talk/presenter"
+        element={
+          <Suspense fallback={null}>
+            <PresenterPage />
+          </Suspense>
+        }
+      />
       <Route element={<AppShell />}>
         <Route index element={<Welcome />} />
         <Route path="journey" element={<Journey />} />

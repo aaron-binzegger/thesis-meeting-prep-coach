@@ -1,0 +1,60 @@
+/* Talk mode: the desk and the flat 1920 × 1080 stage, scaled once to the screen. */
+
+.root {
+  /* Pass / Fail on the wall: deep green and red, always with an icon and a word. */
+  --talk-pass: #1e6a48;
+  --talk-pass-tint: #e3f1e8;
+  --talk-fail-tint: #fbeceb;
+  /* Peer test: the plain AI segment (neutral grey) and the outline of "neither". */
+  --talk-neutral: #c3c9d4;
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 35%, #f3f5f2 0%, var(--desk) 55%, #dde1dc 100%);
+  outline: none;
+}
+
+.stage {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform-origin: 50% 50%;
+}
+
+.scene {
+  position: absolute;
+  inset: 0;
+
+  /* The layouts lie over the live app: clicks and scrolling must reach the app. */
+  pointer-events: none;
+}
+
+.black {
+  position: absolute;
+  inset: 0;
+  background: #000;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 300ms ease;
+}
+
+.black[data-on='true'] {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Export: every beat in its final state at once. */
+.root[data-motion='none'] *,
+.root[data-motion='none'] *::before,
+.root[data-motion='none'] *::after {
+  animation: none !important;
+}
