@@ -202,6 +202,7 @@ list and fails until it is empty and the peer test numbers are real.
 - [ ] `labels.peerQ7`: “Most useful part”
 - [ ] `labels.peerQ5`: “Decided for the student”
 - [ ] `labels.peerQ2Q4`: “Felt prepared, before → after”
+- [ ] `labels.peerSampleUnit`: “classmates”
 - [ ] `labels.notTested`: “not tested”
 - [ ] `wallRowLabels S1`: “Kick-off · two ideas”
 - [ ] `wallRowLabels S2`: “Kick-off · no idea”
@@ -231,10 +232,10 @@ list and fails until it is empty and the peer test numbers are real.
 - [ ] `beat limit-row · notes`: “DRAFT · Darvin: Where our coach does not keep its promises. "Not sure if comparing two mo…”
 - [ ] `beat limit-context · notes`: “DRAFT · Darvin: Meeting 1 decided "compare 2 LLMs". The new notes quietly doubt it: "not …”
 - [ ] `beat limit-blind-spot · notes`: “DRAFT · Gemini caught it first try. → Sometimes the limit is the model, not the prompt.”
-- [ ] `beat limit-number · caption`: “Structure alone passes too”
-- [ ] `beat limit-number · notes`: “DRAFT · Second cut if over time. The simple structured version passes about as often as t…”
+- [ ] `beat limit-number · caption`: “Not tested with thesis students”
+- [ ] `beat limit-number · notes`: “DRAFT · Second cut if over time. Our classmates are not writing a bachelor thesis. We cou…”
 - [ ] `beat limit-scope · caption`: “Check your own rules”
-- [ ] `beat limit-scope · notes`: “DRAFT · Not a university tool: it never tells you the rules, you check them yourself. Tes…”
+- [ ] `beat limit-scope · notes`: “DRAFT · Not a university tool: it never tells you the rules, you check them yourself.”
 - [ ] `blindSpotLabels.decision`: “Meeting 1”
 - [ ] `blindSpotLabels.doubt`: “Notes for meeting 2”
 - [ ] `blindSpotLabels.context`: “Mia's notes”

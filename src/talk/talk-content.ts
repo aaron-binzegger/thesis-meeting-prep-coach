@@ -150,6 +150,8 @@ export const labels = {
   peerQ5: 'Decided for the student',
   // DRAFT – Aaron & Darvin rewrite (peer test detail line, Q2 → Q4)
   peerQ2Q4: 'Felt prepared, before → after',
+  // DRAFT – Aaron & Darvin rewrite (limitation 2 card: "n = 9 classmates")
+  peerSampleUnit: 'classmates',
   // DRAFT – Aaron & Darvin rewrite
   missed: 'missed',
   // DRAFT – Aaron & Darvin rewrite
@@ -606,15 +608,15 @@ const allBeats: Beat[] = [
     station: 'limitations',
     ref: 'number',
     section: 'limitations',
-    title: 'Limitation 2: an honest number',
+    title: 'Limitation 2: who we tested with',
     speaker: 'Darvin',
     // DRAFT – Aaron & Darvin rewrite
-    caption: 'Structure alone passes too',
+    caption: 'Not tested with thesis students',
     // DRAFT – Aaron & Darvin rewrite
     notes:
-      'DRAFT · Second cut if over time. The simple structured version passes about as often as the final one. The later versions add help without a topic and memory between meetings.',
+      'DRAFT · Second cut if over time. Our classmates are not writing a bachelor thesis. We could not ask people who are in the middle of one, so we are not sure they would use our tool.',
     // From the final script (section 6)
-    cue: 'and Second. The simple structured version passes our tests about as often as the final one.',
+    cue: 'Second limitation: our classmates are not writing a bachelor thesis.',
   },
   {
     id: 'limit-scope',
@@ -626,8 +628,7 @@ const allBeats: Beat[] = [
     // DRAFT – Aaron & Darvin rewrite
     caption: 'Check your own rules',
     // DRAFT – Aaron & Darvin rewrite
-    notes:
-      'DRAFT · Not a university tool: it never tells you the rules, you check them yourself. Tested with classmates in a role play, not with students mid-thesis.',
+    notes: 'DRAFT · Not a university tool: it never tells you the rules, you check them yourself.',
     // From the final script (section 6)
     cue: 'And third: this is not an HSLU tool.',
   },
