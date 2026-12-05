@@ -411,18 +411,18 @@ export interface PeerTest {
 
 /**
  * THE PEER TEST NUMBERS. Only this block changes when the survey summary is in.
- * PLACEHOLDER: made-up numbers so the layout can be built; not a result.
+ * Source: survey-responses-2026-12-05.csv, 10 complete responses minus 1 smoke test.
+ * Q2/Q4 means are left out: Q2 follows the sheet order (1 when the coach sheet was B,
+ * 2 when it was A) in every response, so it is not a usable before rating.
  */
 export const peerTest: PeerTest = {
-  status: 'PLACEHOLDER',
-  n: 6,
-  coach: 4,
-  plainAi: 1,
-  neither: 1,
-  q7Top: { part: 'ranked questions', count: 3 },
-  q5: { coach: 0, plainAi: 4, both: 0, neither: 1, notSure: 1 },
-  q2Mean: 2,
-  q4Mean: 4,
+  status: 'final',
+  n: 9,
+  coach: 6,
+  plainAi: 3,
+  neither: 0,
+  q7Top: { part: 'What I bring', count: 4 },
+  q5: { coach: 1, plainAi: 4, both: 0, neither: 3, notSure: 1 },
 };
 
 /** The plain AI sheet of the survey is the same answer the chat window streams (B-S2). */
