@@ -1,7 +1,8 @@
 # Talk final check (revision 2, stage 4)
 
 Run on 2026-12-04 on the development machine (Windows 11, Edge 158), branch
-`talk/stage-4-final`, production build. The peer test still shows **placeholder numbers**.
+`talk/stage-4-final`, production build. The peer test showed placeholder numbers then; the
+real results (n = 9) are in since 2026-12-05, with the PDF, screenshots and video exported again.
 
 ## B1 checklist
 
