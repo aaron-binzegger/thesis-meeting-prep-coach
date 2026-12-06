@@ -79,7 +79,6 @@ describe('talk content (talk spec section 6)', () => {
   it('has a beat for every part the stations show', () => {
     const refs: [StationId, string][] = [
       ['demo', 'luca'],
-      ['demo', 'mia'],
       ['chat', 'input'],
       ['chat', 'stream'],
       ['chat', 'topics'],
@@ -122,9 +121,9 @@ describe('talk content (talk spec section 6)', () => {
 
 describe('chat window beats (talk spec revision 2, stage 2)', () => {
   it('runs demo → C0 → C1 → C2 → the three promise cards, each with a cue', () => {
-    const from = indexOf('demo', 'mia');
+    const from = indexOf('demo', 'luca');
     expect(beats.slice(from, from + 7).map((b) => `${b.station}:${b.ref}`)).toEqual([
-      'demo:mia',
+      'demo:luca',
       'chat:input',
       'chat:stream',
       'chat:topics',

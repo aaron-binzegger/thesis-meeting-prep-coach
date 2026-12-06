@@ -157,7 +157,7 @@ Builds the app, steps through every beat with Page Down in a headless Microsoft 
 Google Chrome (whichever is installed), and writes:
 
 - `talk-export/1920x1080/beat-NN-<id>.png`: one image per beat, plus the live demo's
-  sheets (`beat-01b-…`, `beat-02b-…`)
+  sheet (`beat-01b-…`)
 - `talk-export/talk.pdf`: one page per image
 
 Options: `node scripts/export-talk.mjs --sizes=1920x1080,1280x720 --no-pdf`. Set

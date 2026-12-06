@@ -7,7 +7,6 @@ import styles from './scene.module.css';
 /** The live app, as the normal app runs it. Persona via `?persona=` (spec 6.8). */
 const DEMO_FRAMES = [
   { ref: 'luca', path: '#/meeting/1/setup?persona=luca', title: 'Live demo: Luca, kick-off' },
-  { ref: 'mia', path: '#/meeting/2/setup?persona=mia', title: 'Live demo: Mia, meeting 2' },
 ] as const;
 
 /** Keys that still move the talk while the focus is inside the live app (clicker keys). */

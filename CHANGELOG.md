@@ -51,6 +51,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Context for the blind spot (talk spec revision 2, stage 3): a new click shows the two clashing lines of Mia's S4 notes (the decision from meeting 1 and the quiet doubt), marked and joined by a line, before Haiku (R3.1-S4b, now from the same notes instead of R3.1-S5: no marker, a dashed empty slot) and Gemini (R3.1-P4, marker highlighted) grow out of their cells.
 - Peer test beat in the talk (talk spec revision 2, stage 4): the X2 card shrinks into one bar with the blind-comparison answers (coach sheet, plain AI sheet B-S2, neither), "x of n" with n always shown, counts instead of percentages below n = 10, an icon and a word on every answer. The numbers live in one `peerTest` block (placeholders for now, with a visible tag); a switch adds one supporting result as a second click.
 - Peer test results in the talk: 9 classmates (1 smoke test excluded), 6 of 9 chose the coach sheet, 3 the plain AI sheet, none neither. Q7 and Q5 are filled in for the optional detail beat.
+- The chat window in the talk can be scrolled by wheel, trackpad or touch once the answer is complete; the next click still moves on to the three topics.
 - Limitation 2 in the talk now says the peer test ran with classmates, not with students writing a thesis; the card shows n from the peer test instead of the R1 vs R3.1 totals.
 - `npm run talk:check -- --final`: fails while the peer test placeholder or any DRAFT text is left (prints the DRAFT list by section), then builds.
 - `npm run talk:video`: backup video of the full click-through with an offline check; the final check report, screenshots at 1920×1080 and 1280×720, the PDF and the video in `docs/talk/`.
@@ -77,6 +78,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The spec lists the prompt files as they are named in `docs/prompts/`.
 
 ### Removed
+
+- The Mia (meeting 2) demo beat in the talk: the live demo now goes from Luca's sheet straight to the chat window.
 
 - Placeholder sheets S3, S4 and X4.
 - Placeholder prompt comparison (`comparison.json`), placeholder prompt and placeholder `SKILL.md`.

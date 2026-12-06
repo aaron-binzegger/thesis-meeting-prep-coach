@@ -1,4 +1,4 @@
-import { render } from '@testing-library/react';
+import { fireEvent, render } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { getScenario } from '../../data/index.ts';
 import { indexOf } from '../beats.ts';
@@ -114,5 +114,38 @@ describe('the stream on stage (section 5: robust on stage)', () => {
     expect(holdNext(STREAM_BEAT)).toBe(false);
     now.mockRestore();
     finishStream(STREAM_BEAT);
+  });
+});
+
+describe('the chat window scrolls like a chat once the answer is complete', () => {
+  const transformOf = (container: HTMLElement) =>
+    container.querySelector<HTMLElement>('[data-chat-viewport] > div')!.style.transform;
+
+  it('follows the wheel within the answer, and only on the finished answer', () => {
+    // Message list 2000 px tall in a 600 px window: it can scroll 1400 px.
+    const offset = vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(2000);
+    const client = vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(600);
+    try {
+      enterBeat(STREAM_BEAT, undefined);
+      const end = renderAt('chat', 'stream');
+      const viewport = end.container.querySelector('[data-chat-viewport]')!;
+      expect(transformOf(end.container)).toBe('translate3d(0, -1400px, 0)');
+      fireEvent.wheel(viewport, { deltaY: -300 });
+      expect(transformOf(end.container)).toBe('translate3d(0, -1100px, 0)');
+      fireEvent.wheel(viewport, { deltaY: 5000 });
+      expect(transformOf(end.container)).toBe('translate3d(0, -1400px, 0)');
+      fireEvent.wheel(viewport, { deltaY: -5000 });
+      expect(transformOf(end.container)).toBe('translate3d(0, 0px, 0)');
+      end.unmount();
+
+      const topics = renderAt('chat', 'topics');
+      const before = transformOf(topics.container);
+      fireEvent.wheel(topics.container.querySelector('[data-chat-viewport]')!, { deltaY: -300 });
+      expect(transformOf(topics.container)).toBe(before);
+      topics.unmount();
+    } finally {
+      offset.mockRestore();
+      client.mockRestore();
+    }
   });
 });

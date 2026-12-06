@@ -295,6 +295,14 @@
   overflow: hidden;
 }
 
+/* Once the answer is complete, the reader can scroll it (wheel, trackpad, touch). */
+.chatWindow[data-chat='end'] .chatViewport {
+  overscroll-behavior: contain;
+  touch-action: none;
+  cursor: grab;
+  pointer-events: auto;
+}
+
 /* The message list scrolls by transform only. */
 .chatContent {
   position: relative;
