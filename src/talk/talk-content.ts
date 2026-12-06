@@ -223,22 +223,9 @@ const allBeats: Beat[] = [
     speaker: 'Darvin',
     // DRAFT – Aaron & Darvin rewrite
     notes:
-      'DRAFT · Luca is pre-selected. Messy notes, no topic. Kick-off, no topic yet. One click: "Prepare my meeting".\nScroll slowly, point, do not read: one page, thirty minutes planned, ranked questions, what you can show, what you check yourself, what your supervisor decides.\nAaron: And the meeting after that?',
+      'DRAFT · Luca is pre-selected. Messy notes, no topic. Kick-off, no topic yet. One click: "Prepare my meeting".\nScroll slowly, point, do not read: one page, thirty minutes planned, ranked questions, what you can show, what you check yourself, what your supervisor decides.',
     // From the final script (section 1)
     cue: '… Do you have some notes?',
-  },
-  {
-    id: 'demo-mia',
-    station: 'demo',
-    ref: 'mia',
-    section: 'demo',
-    title: 'Live demo: Mia, meeting 2',
-    speaker: 'Darvin',
-    // DRAFT – Aaron & Darvin rewrite
-    notes:
-      'DRAFT · Switch to Mia, meeting 2 (first cut if you run over).\nDarvin: It starts with what you already agreed on last time. Nothing gets lost between meetings.',
-    // From the final script (section 2)
-    cue: 'And the meeting after that?',
   },
 
   // ── 3 · Transition (revision 2, stage 2: the chat window) ────────────────

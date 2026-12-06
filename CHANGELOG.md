@@ -79,6 +79,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Removed
 
+- The Mia (meeting 2) demo beat in the talk: the live demo now goes from Luca's sheet straight to the chat window.
+
 - Placeholder sheets S3, S4 and X4.
 - Placeholder prompt comparison (`comparison.json`), placeholder prompt and placeholder `SKILL.md`.
 

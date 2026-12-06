@@ -77,13 +77,6 @@ Also: [[#👤 Aaron at a glance]] · [[#👤 Darvin at a glance]] · [[#⏱️ T
 > [!success] 🟢 Darvin
 > And this is your preparation page. Thirty minutes, that are already planned. Your questions, ranked by what matters most. What you can show, even without a topic. And two lists that matter a lot: **what you need to check yourself**, and **what your supervisor decides**.
 
-> [!info] 🔵 Aaron
-> And the meeting after that?
-
-> [!success] 🟢 Darvin
-> _(switch to Mia, meeting 2)_ It starts with what you already agreed on last time. So you have a quick overview of what's gone on last meeting so that nothing gets lost between the meetings.
-> ✂️ _First cut if you run over: skip the Mia switch._
-
 ---
 
 ## 3 · Baseline and the three promises
@@ -232,8 +225,7 @@ Also: [[#👤 Aaron at a glance]] · [[#👤 Darvin at a glance]] · [[#⏱️ T
 | Part         | My cue (what comes right before)   | What I do                                           | My key line                                                                                                |
 | ------------ | ---------------------------------- | --------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
 | 1 Scene      | Title slide                        | Walk in with note, play the student                 | –                                                                                                          |
-| 2 Demo       | Darvin explains the sheet          | Ask "And the meeting after that?"                   | –                                                                                                          |
-| 3 Baseline   | Mia sheet shown                    | Ask "couldn't I just ask ChatGPT?"                  | –                                                                                                          |
+| 3 Baseline   | Darvin explains the sheet          | Ask "couldn't I just ask ChatGPT?"                  | –                                                                                                          |
 | 3 Baseline   | Darvin: "…from your supervisor's." | Step out of role, intro promises, say promise 1 + 3 | "It fails by being too helpful." · "Became our pass-or-fail test."                                         |
 | 4 Design     | Promise 3 done                     | Solo: 5 versions, one beat each                     | "We threw out the HSLU fact sheet." · "It just says nothing in more words." · "Built around your meeting." |
 | 5 Evaluation | Wall appears                       | Method + main result                                | "Thirty-nine logged runs." · "Did not make up a single rule."                                              |
@@ -241,14 +233,14 @@ Also: [[#👤 Aaron at a glance]] · [[#👤 Darvin at a glance]] · [[#⏱️ T
 
 ## 👤 Darvin at a glance
 
-| Part          | Cue                                  | What he does                                 | Key line                                              |
-| ------------- | ------------------------------------ | -------------------------------------------- | ----------------------------------------------------- |
-| 1 Scene       | Aaron: "…what I'm supposed to ask."  | "Do you have some notes?"                    | –                                                     |
-| 2 Demo        | Note handed over                     | Clicks Luca, explains sheet, switches to Mia | –                                                     |
-| 3 Baseline    | "couldn't I just ask ChatGPT?"       | Opens compare view, says promise 2           | "It just picked three thesis topics for you."         |
-| 5 Evaluation  | Aaron: "…a single rule."             | X2 + peer test                               | "And told the student that it had ignored that…"      |
-| 6 Limitations | Peer test done                       | Solo: 3 limitations                          | "That proves that the model matters, not the prompt." |
-| 7 Ending      | "So… it didn't pick a topic for me?" | Hands over sheet                             | "Now you walk in knowing what to ask."                |
+| Part          | Cue                                  | What he does                       | Key line                                              |
+| ------------- | ------------------------------------ | ---------------------------------- | ----------------------------------------------------- |
+| 1 Scene       | Aaron: "…what I'm supposed to ask."  | "Do you have some notes?"          | –                                                     |
+| 2 Demo        | Note handed over                     | Clicks Luca, explains the sheet    | –                                                     |
+| 3 Baseline    | "couldn't I just ask ChatGPT?"       | Opens compare view, says promise 2 | "It just picked three thesis topics for you."         |
+| 5 Evaluation  | Aaron: "…a single rule."             | X2 + peer test                     | "And told the student that it had ignored that…"      |
+| 6 Limitations | Peer test done                       | Solo: 3 limitations                | "That proves that the model matters, not the prompt." |
+| 7 Ending      | "So… it didn't pick a topic for me?" | Hands over sheet                   | "Now you walk in knowing what to ask."                |
 
 ---
 
@@ -267,9 +259,8 @@ Also: [[#👤 Aaron at a glance]] · [[#👤 Darvin at a glance]] · [[#⏱️ T
 
 **If you run over, cut in this order** (marked with ✂️ above):
 
-1. The Mia switch in the demo
-2. The second limitation (keep it for Q&A)
-3. In the design part, the sentence "One you look up, the other your supervisor decides"
+1. The second limitation (keep it for Q&A)
+2. In the design part, the sentence "One you look up, the other your supervisor decides"
 
 ## 🎯 Delivery tips
 

@@ -59,16 +59,13 @@ describe('talk mode', () => {
     unmount();
   });
 
-  it('embeds the live app for Luca and Mia', () => {
+  it('embeds the live app for Luca', () => {
     const { container, unmount } = renderAt('/talk?beat=1&motion=none', <TalkPage />);
     const frames = [...container.querySelectorAll('iframe')];
     expect(frames.map((f) => f.getAttribute('src'))).toEqual([
       `${import.meta.env.BASE_URL}#/meeting/1/setup?persona=luca`,
-      `${import.meta.env.BASE_URL}#/meeting/2/setup?persona=mia`,
     ]);
-    // Only the current demo is interactive; the other is inert.
     expect(frames[0]!.parentElement).not.toHaveAttribute('inert');
-    expect(frames[1]!.parentElement).toHaveAttribute('inert');
     unmount();
   });
 

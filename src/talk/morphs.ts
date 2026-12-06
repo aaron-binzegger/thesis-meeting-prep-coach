@@ -160,8 +160,7 @@ export function transitionCss(from: Beat, to: Beat, ctx: { noteField: Rect | nul
 
 /**
  * Groups of objects that carry their morph names in this transition. The wall's columns
- * only when the wall is built or flipped; the live app only when it grows or shrinks (between
- * Luca and Mia it simply cross-fades).
+ * only when the wall is built or flipped; the live app only when it grows or shrinks.
  */
 export function transitionGroups(from: Beat, to: Beat): string[] {
   const groups: string[] = [];
