@@ -1,5 +1,12 @@
 import { ArrowUp } from 'lucide-react';
-import { Fragment, useLayoutEffect, useRef, type CSSProperties, type ReactNode } from 'react';
+import {
+  Fragment,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  type CSSProperties,
+  type ReactNode,
+} from 'react';
 import { captionOf, reachedAt } from '../beats.ts';
 import { finishStream, useStreamDone } from '../chatStream.ts';
 import { MORPH_MS } from '../morph.ts';
@@ -31,6 +38,9 @@ type Mode = 'empty' | 'stream' | 'end' | 'topics';
 const TOPICS_MARGIN = 24;
 /** The newest line stays this far above the input field while the answer streams. */
 const STREAM_MARGIN = 40;
+
+/** One wheel "line" (deltaMode 1) in stage px. */
+const WHEEL_LINE = 40;
 
 /** Offset of `el` from the top of `root` (layout px, unaffected by the stage scale). */
 function topIn(el: HTMLElement, root: HTMLElement): number {
@@ -168,6 +178,8 @@ export function ChatScene({ beat, index }: SceneProps) {
   const viewportRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const lastMode = useRef<Mode | null>(null);
+  /** Where the message list stands now (stage px from the top). */
+  const scrollY = useRef(0);
   const indexRef = useRef(index);
   useLayoutEffect(() => {
     indexRef.current = index;
@@ -189,6 +201,7 @@ export function ChatScene({ beat, index }: SceneProps) {
     const place = (y: number, ms = 0) => {
       content.style.transition = ms ? `transform ${ms}ms var(--morph-ease)` : 'none';
       content.style.transform = `translate3d(0, ${-Math.round(y)}px, 0)`;
+      scrollY.current = y;
     };
     const glide = motion === 'full' && previous !== null && previous !== 'empty';
 
@@ -262,6 +275,57 @@ export function ChatScene({ beat, index }: SceneProps) {
       delete html.dataset.chatStreaming;
     };
   }, [mode, motion]);
+
+  // The answer is complete: the reader can scroll it like a chat (wheel, trackpad, touch).
+  // The arrow keys stay navigation; the next click glides on to the topics from here.
+  useEffect(() => {
+    const viewport = viewportRef.current;
+    const content = contentRef.current;
+    if (mode !== 'end' || !viewport || !content) return;
+    const scrollTo = (y: number) => {
+      const max = Math.max(0, content.offsetHeight - viewport.clientHeight);
+      const next = Math.min(max, Math.max(0, y));
+      content.style.transition = 'none';
+      content.style.transform = `translate3d(0, ${-Math.round(next)}px, 0)`;
+      scrollY.current = next;
+    };
+    // Screen px → stage px (the stage is scaled to the screen).
+    const scale = () => {
+      const h = viewport.getBoundingClientRect().height;
+      return h > 0 && viewport.clientHeight > 0 ? h / viewport.clientHeight : 1;
+    };
+    const onWheel = (event: WheelEvent) => {
+      event.preventDefault();
+      const unit =
+        event.deltaMode === 1 ? WHEEL_LINE : event.deltaMode === 2 ? viewport.clientHeight : 1;
+      const dy = event.deltaY * unit;
+      scrollTo(scrollY.current + (event.deltaMode === 0 ? dy / scale() : dy));
+    };
+    let drag: { id: number; startY: number; from: number } | null = null;
+    const onDown = (event: PointerEvent) => {
+      drag = { id: event.pointerId, startY: event.clientY, from: scrollY.current };
+      viewport.setPointerCapture?.(event.pointerId);
+    };
+    const onMove = (event: PointerEvent) => {
+      if (!drag || drag.id !== event.pointerId) return;
+      scrollTo(drag.from - (event.clientY - drag.startY) / scale());
+    };
+    const onUp = (event: PointerEvent) => {
+      if (drag?.id === event.pointerId) drag = null;
+    };
+    viewport.addEventListener('wheel', onWheel, { passive: false });
+    viewport.addEventListener('pointerdown', onDown);
+    viewport.addEventListener('pointermove', onMove);
+    viewport.addEventListener('pointerup', onUp);
+    viewport.addEventListener('pointercancel', onUp);
+    return () => {
+      viewport.removeEventListener('wheel', onWheel);
+      viewport.removeEventListener('pointerdown', onDown);
+      viewport.removeEventListener('pointermove', onMove);
+      viewport.removeEventListener('pointerup', onUp);
+      viewport.removeEventListener('pointercancel', onUp);
+    };
+  }, [mode]);
 
   const markTiming = {
     '--mark-delay': `${CHAT_SCROLL_MS}ms`,
