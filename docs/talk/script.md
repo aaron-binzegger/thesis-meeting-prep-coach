@@ -194,8 +194,8 @@ Also: [[#👤 Aaron at a glance]] · [[#👤 Darvin at a glance]] · [[#⏱️ T
 > [!success] 🟢 Darvin · 1 – Blind spot
 > First one. When a student writes _"not sure if comparing two models is enough"_, that quietly questions a decision from the first meeting. Claude missed this every single time, even after we added a rule for exactly this case. Gemini caught it on the first try. **→ that proves that the model matters, not the prompt.**
 
-> [!success] 🟢 Darvin · 2 – Honest number
-> and Second. The simple structured version passes our tests about as often as the final one. What the later versions add is help for students without a topic, following the rules and a memory between meetings.
+> [!success] 🟢 Darvin · 2 – Who we tested with
+> Second limitation: our classmates are not writing a bachelor thesis. We could not ask people who are in the middle of one, so we are not sure they would use our tool.
 > ✂️ _Second cut if over time: keep this one for Q&A._
 
 > [!success] 🟢 Darvin · 3 – Scope

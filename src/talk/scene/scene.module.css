@@ -1091,10 +1091,6 @@
   color: var(--must);
 }
 
-.limitTotal {
-  display: inline-block;
-}
-
 /* Limitation 1, context and answers (revision 2, stage 3) ---------------------- */
 
 /* Deeper dim from the context beat on: only the cards are in front. */
