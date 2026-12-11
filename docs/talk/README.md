@@ -86,8 +86,8 @@ current beat is in the URL (`?beat=7`), so a reload keeps the place.
 | B or .                            | black screen on/off (talk window)       |
 | Esc                               | leave the live app, keys go to the talk |
 
-**Live demo (beats 2 and 3):** the real app runs inside the canvas (Luca, then Mia,
-meeting 2). Click into it as usual. While the focus is inside the app, Space and the arrow
+**Live demo (beat 2):** the real app runs inside the canvas (Luca, kick-off). Click into
+it as usual. While the focus is inside the app, Space and the arrow
 keys belong to the app; the clicker (Page Up/Down) still moves the talk, and Esc hands the
 keys back to the talk. The demo starts fresh every time the talk returns to the title.
 
@@ -104,8 +104,8 @@ speaker notes and the section target times. All of it is marked
 `// DRAFT – Aaron & Darvin rewrite` (HSLU rule: no AI-written slide text).
 
 Real data (the 39 runs, output snippets) lives in `src/talk/talk-data.ts` and is copied
-verbatim from appendix A/B of the spec and `data-source/`. A test checks it. When the
-peer test numbers live in the `peerTest` block of the same file (see "Peer test" below).
+verbatim from appendix A/B of the spec and `data-source/`. A test checks it. The peer test
+numbers live in the `peerTest` block of the same file (see "Peer test" below).
 
 ## Peer test (evaluation)
 

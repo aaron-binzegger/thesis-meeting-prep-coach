@@ -76,6 +76,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Use it in your own AI shows `docs/skill/copy-paste-prompt.md` as it is. "Copy prompt" copies only the prompt in its code block, and the download is `docs/skill/thesis-meeting-prep-coach/SKILL.md`.
 - "Where we tested it" on Use it in your own AI takes its numbers from the evaluation.
 - The spec lists the prompt files as they are named in `docs/prompts/`.
+- The peer test results (n = 9) are in `docs/evaluation.md`, the README and the How it works page, instead of "coming soon".
+- R3 soft average corrected to 2.69, and the decision blind spot described as in the final report (Haiku missed it in every directly written sheet, caught it once in a second turn; Gemini and Claude Opus 5.5 caught it).
+- The README links the presentation (PDF, live talk, backup video).
 
 ### Removed
 

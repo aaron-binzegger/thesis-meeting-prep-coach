@@ -8,6 +8,8 @@ Turn messy notes into a one-page prep sheet for your next thesis supervisor meet
 
 **Live demo:** https://aaron-binzegger.github.io/thesis-meeting-prep-coach/
 
+**Presentation (slides):** [`docs/talk/talk.pdf`](docs/talk/talk.pdf), or live in the app at https://aaron-binzegger.github.io/thesis-meeting-prep-coach/#/talk (see [Presentation](#presentation)).
+
 ![Start page with an example prep sheet](docs/screenshots/welcome.png)
 
 > Student project at HSLU. This is **not official HSLU advice**, and the app uses no HSLU branding.
@@ -69,9 +71,10 @@ The app's "Use it in your own AI" page shows the prompt with a copy button and o
 - The baseline ("Make a meeting plan from these notes") passed the hard criteria in 1 / 6 runs. It **suggests three thesis topics to a student who has none**.
 - **No institutional facts in any of 27 runs** of R2–R3.1, including the stress tests and the ChatGPT/Gemini runs.
 - R3.1 Final: 4 / 7 hard passes (stress 3 / 3, ChatGPT/Gemini 3 / 4), soft average 2.96.
-- **Limitation (decision blind spot):** when the student doubts a decision indirectly ("not sure if comparing just 2 is enough"), Haiku never marks it as questioning the meeting-1 decision. Model capability matters here, not only the prompt.
+- **Peer test:** nine classmates compared the baseline and the coach sheet blind. **Six of nine chose the coach sheet**, and all nine would use a tool like this.
+- **Limitation (decision blind spot):** when the student doubts a decision indirectly ("not sure if comparing just 2 is enough"), Haiku does not mark it as questioning the meeting-1 decision when it writes the sheet directly. Gemini and Claude Opus 5.5 caught it. Model capability matters here, not only the prompt.
 
-Setup, rubric, all results and where it does not work: [`docs/evaluation.md`](docs/evaluation.md). The peer test with classmates is still running; its results will be added there.
+Setup, rubric, all results, the peer test and where it does not work: [`docs/evaluation.md`](docs/evaluation.md).
 
 ## Prototype limitations
 
@@ -102,8 +105,16 @@ npm run dev
 | `npm run test:watch`   | Run Vitest in watch mode                      |
 | `npm run talk:export`  | Export every beat of the talk as PNG and PDF  |
 
-The final talk runs inside the app at `/#/talk` (presenter view: `/#/talk/presenter`).
-See [docs/talk/README.md](docs/talk/README.md).
+## Presentation
+
+Our final presentation is built into the app.
+
+- **Slides as PDF:** [`docs/talk/talk.pdf`](docs/talk/talk.pdf) (one page per slide)
+- **Live:** https://aaron-binzegger.github.io/thesis-meeting-prep-coach/#/talk (presenter view: `/#/talk/presenter`)
+- **Backup video** (no audio): [`docs/talk/talk-backup.webm`](docs/talk/talk-backup.webm)
+- **Slide images:** [`docs/talk/screens/`](docs/talk/screens/)
+
+How to run and present it: [docs/talk/README.md](docs/talk/README.md).
 
 ## Project structure
 
