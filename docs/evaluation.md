@@ -27,7 +27,7 @@ How we tested the Thesis Meeting Prep Coach, and what we found, including where 
 | Baseline | "Make a meeting plan from these notes" | 1 / 6 | 2.25 |
 | R1 Structure | Role, format, max. 6 ranked, traceable questions | 3 / 4 | 2.88 |
 | R2 Guardrails | No institutional facts, *Verify first*, *Supervisor decides* | 3 / 4 | 2.81 |
-| R3 Meeting-aware | "What I bring" (no idea yet), *Since last time*, clarifying step | 6 / 9 | 2.75 |
+| R3 Meeting-aware | "What I bring" (no idea yet), *Since last time*, clarifying step | 6 / 9 | 2.69 |
 | **R3.1 Final** | 5 targeted fixes from R3 | **4 / 7** (stress **3 / 3**, ChatGPT/Gemini **3 / 4**) | **2.96** |
 
 **What the baseline does** (and the coach does not):
@@ -46,7 +46,7 @@ How we tested the Thesis Meeting Prep Coach, and what we found, including where 
   - messy vs. structured notes vary no more than two runs with identical input
 
 ## Where it does not work
-- **Decision blind spot:** when the student doubts a decision indirectly ("not sure if comparing just 2 is enough"), Haiku never marks it as questioning the meeting-1 decision. This happened in all 7 Haiku runs and in ChatGPT, even with an explicit rule. Gemini caught it. Model capability matters here, not only the prompt.
+- **Decision blind spot:** when the student doubts a decision indirectly ("not sure if comparing just 2 is enough"), Haiku does not mark it as questioning the meeting-1 decision. It missed the doubt in all 7 sheets it wrote directly for these notes, even with an explicit rule in R3.1, and caught it only once, in the second turn after an unneeded clarifying step. ChatGPT missed it too; Gemini and a follow-up check with Claude Opus 5.5 caught it. Model capability matters here, not only the prompt.
 - **Later versions do not beat R1 on hard criteria** in the shared scenarios. With Haiku 5.5 even the baseline avoided the fact traps in X4. The gains of R2–R3.1 are:
   - the "no idea yet" path
   - the visible separation of rules, decisions and own constraints
@@ -55,4 +55,4 @@ How we tested the Thesis Meeting Prep Coach, and what we found, including where 
 - **Scope:** fictional notes, single runs per scenario (3 repeats), AI-assisted pre-scoring, and no test with students in the thesis phase.
 
 ## Peer test
-*To be added: blind A/B comparison and questionnaire with 3–5 classmates (future thesis students, role play).*
+Nine classmates (first semester) took Luca's role in an anonymous online survey and compared his baseline and coach sheets blind and in random order. Six of nine chose the coach sheet, and all nine would use a tool like this (five "yes", four "rather yes"). "What I bring" was named the most useful part most often (4 of 9). Felt preparedness rose from 1.6 to 4.1 (scale 1–5) with either sheet. Only four of nine noticed that the baseline takes decisions away from the student. The sample is small, first-semester and knows us, and the sheet shown first was chosen more often.
