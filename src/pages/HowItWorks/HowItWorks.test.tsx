@@ -52,11 +52,11 @@ describe('HowItWorks', () => {
     );
   });
 
-  it('marks the peer test as coming soon without results', () => {
+  it('shows the peer test results', () => {
     renderWithRouter(<HowItWorks />);
     const section = screen.getByRole('heading', { name: 'Peer test' }).closest('section')!;
-    expect(within(section).getByText('Results coming soon')).toBeVisible();
-    expect(within(section).getByText(/To be added: blind A\/B comparison/)).toBeInTheDocument();
+    expect(within(section).queryByText('Results coming soon')).not.toBeInTheDocument();
+    expect(within(section).getByText(/Six of nine chose the coach sheet/)).toBeInTheDocument();
   });
 
   it('shows the real clarifying example (R3-X1) from the "too thin" branch', async () => {

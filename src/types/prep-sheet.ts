@@ -143,7 +143,7 @@ export interface Evaluation {
   baselineDoes: string[];
   limitations: { title: string; text: string }[];
   gains: string[];
-  /** The peer test is still running: no results until docs/evaluation.md has them. */
+  /** Peer test summary, verbatim from docs/evaluation.md ("coming-soon" while it had no results). */
   peerTest: { status: 'coming-soon' | 'done'; note: string };
 }
 

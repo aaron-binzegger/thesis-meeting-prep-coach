@@ -34,7 +34,7 @@
       "name": "R3 Meeting-aware",
       "idea": "\"What I bring\" (no idea yet), Since last time, clarifying step",
       "hardPasses": "6 / 9",
-      "softAvg": "2.75"
+      "softAvg": "2.69"
     },
     {
       "id": "R3.1",
@@ -59,7 +59,7 @@
   "limitations": [
     {
       "title": "Decision blind spot:",
-      "text": "when the student doubts a decision indirectly (\"not sure if comparing just 2 is enough\"), Haiku never marks it as questioning the meeting-1 decision. This happened in all 7 Haiku runs and in ChatGPT, even with an explicit rule. Gemini caught it. Model capability matters here, not only the prompt."
+      "text": "when the student doubts a decision indirectly (\"not sure if comparing just 2 is enough\"), Haiku does not mark it as questioning the meeting-1 decision. It missed the doubt in all 7 sheets it wrote directly for these notes, even with an explicit rule in R3.1, and caught it only once, in the second turn after an unneeded clarifying step. ChatGPT missed it too; Gemini and a follow-up check with Claude Opus 5.5 caught it. Model capability matters here, not only the prompt."
     },
     {
       "title": "Later versions do not beat R1 on hard criteria",
@@ -80,7 +80,7 @@
     "the context handling for meeting 2"
   ],
   "peerTest": {
-    "status": "coming-soon",
-    "note": "To be added: blind A/B comparison and questionnaire with 3–5 classmates (future thesis students, role play)."
+    "status": "done",
+    "note": "Nine classmates (first semester) took Luca's role in an anonymous online survey and compared his baseline and coach sheets blind and in random order. Six of nine chose the coach sheet, and all nine would use a tool like this (five \"yes\", four \"rather yes\"). \"What I bring\" was named the most useful part most often (4 of 9). Felt preparedness rose from 1.6 to 4.1 (scale 1–5) with either sheet. Only four of nine noticed that the baseline takes decisions away from the student. The sample is small, first-semester and knows us, and the sheet shown first was chosen more often."
   }
 }
