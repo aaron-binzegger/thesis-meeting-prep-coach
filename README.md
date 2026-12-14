@@ -8,7 +8,7 @@ Turn messy notes into a one-page prep sheet for your next thesis supervisor meet
 
 **Live demo:** https://aaron-binzegger.github.io/thesis-meeting-prep-coach/
 
-**Presentation (slides):** [`docs/talk/talk.pdf`](docs/talk/talk.pdf), or live in the app at https://aaron-binzegger.github.io/thesis-meeting-prep-coach/#/talk (see [Presentation](#presentation)).
+**Presentation (slides):** [`docs/talk/talk.pdf`](docs/talk/talk.pdf), or in the app at https://aaron-binzegger.github.io/thesis-meeting-prep-coach/#/talk (see [Presentation](#presentation)).
 
 ![Start page with an example prep sheet](docs/screenshots/welcome.png)
 
@@ -107,14 +107,14 @@ npm run dev
 
 ## Presentation
 
-Our final presentation is built into the app.
+Our final presentation (December 2026) is built into the app and archived here.
 
 - **Slides as PDF:** [`docs/talk/talk.pdf`](docs/talk/talk.pdf) (one page per slide)
-- **Live:** https://aaron-binzegger.github.io/thesis-meeting-prep-coach/#/talk (presenter view: `/#/talk/presenter`)
-- **Backup video** (no audio): [`docs/talk/talk-backup.webm`](docs/talk/talk-backup.webm)
+- **Slides as PowerPoint:** [`docs/talk/talk-backup.pptx`](docs/talk/talk-backup.pptx) (one image per slide)
+- **In the app:** https://aaron-binzegger.github.io/thesis-meeting-prep-coach/#/talk (presenter view: `/#/talk/presenter`)
 - **Slide images:** [`docs/talk/screens/`](docs/talk/screens/)
 
-How to run and present it: [docs/talk/README.md](docs/talk/README.md).
+How the talk mode works and how to run it: [docs/talk/README.md](docs/talk/README.md).
 
 ## Project structure
 
@@ -131,7 +131,7 @@ src/
 └─ main.tsx      entry point
 data-source/     verbatim test outputs (coach runs and baselines)
 docs/            spec, prompts, skill, evaluation, AI-use disclosure, screenshots, talk
-scripts/         talk backup export
+scripts/         talk export (PDF and PNG) and frame-rate check
 .github/         CI, deploy workflow, PR template
 ```
 

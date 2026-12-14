@@ -278,8 +278,8 @@ export interface PrepSheet {
 - [ ] No institutional dates, deadlines or rules appear anywhere in the UI text
 - [ ] The axe check shows no serious or critical issues, and Lighthouse accessibility is at least 95
 - [ ] The prep sheet prints on one A4 page for S1
-- [ ] CI is green, and the deploy to GitHub Pages works. The live link is in the README.
-- [ ] README complete (section 5.3), with screenshots in `docs/screenshots/`
+- [x] CI is green, and the deploy to GitHub Pages works. The live link is in the README.
+- [x] README complete (section 5.3), with screenshots in `docs/screenshots/`
 - [ ] Tag `v1.0.0` with release notes, and the CHANGELOG is updated
 
 ## 11. Build phases for Claude Code

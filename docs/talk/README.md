@@ -1,6 +1,6 @@
 # Talk mode
 
-The final talk (7 min + 2 min Q&A) runs inside the app. Every beat is one flat, straight
+Our final presentation (7 min + 2 min Q&A, given in December 2026) runs inside the app. Every beat is one flat, straight
 layout; between beats the same objects stay and morph (move, resize, change content),
 like PowerPoint's Morph. The live demo is one of the beats. Spec:
 [Talk Spec – Presentation Mode](./Talk%20Spec%20-%20Presentation%20Mode.md) and
@@ -8,8 +8,11 @@ like PowerPoint's Morph. The live demo is one of the beats. Spec:
 design part [Revision 2 · Stage 1 (Prompt evolution)](./Talk%20Spec%20-%20Revision%202%20Stage%201%20%28Prompt%20Evolution%29.md), for the chat window
 [Revision 2 · Stage 2 (Chat window)](./Talk%20Spec%20-%20Revision%202%20Stage%202%20%28Chat%20Window%29.md), for the blind spot
 [Stage 3](./Talk%20Spec%20-%20Revision%202%20Stage%203%20%28Blind%20Spot%20Context%29.md) and for the peer test and the final check
-[Stage 4](./Talk%20Spec%20-%20Revision%202%20Stage%204%20%28Peer%20Test%20and%20Final%20Check%29.md). Speaking guide:
-[script.md](./script.md). Runs in current Chrome or Edge.
+[Stage 4](./Talk%20Spec%20-%20Revision%202%20Stage%204%20%28Peer%20Test%20and%20Final%20Check%29.md). Runs in current Chrome or Edge.
+
+Archived copies of the slides: [talk.pdf](./talk.pdf) (one page per beat),
+[talk-backup.pptx](./talk-backup.pptx) (PowerPoint, one image per slide) and the images in
+[screens/](./screens/).
 
 ## How the morph works
 
@@ -33,7 +36,7 @@ run B-S2 (Claude Haiku): fully offline, always the same, verbatim from
 click scrolls to the three topics it invented and marks them red; they lift out as the
 three promise cards.
 
-- Header label and the input placeholder: `labels` in `src/talk/talk-content.ts` (drafts).
+- Header label and the input placeholder: `labels` in `src/talk/talk-content.ts`.
 - Streaming speed: `chatReplay.streamMs` in the same file (7 s).
 - **A click while the answer streams only completes it.** The click after that goes to the
   three topics, so a quick double click never skips them (also from the presenter view).
@@ -48,10 +51,10 @@ whole prompt is shown small, so the audience sees it grow, and lines that are ne
 the previous version carry a light marker (line diff). Per click the camera zooms onto the
 passage Aaron talks about, the rest dims, and the next version starts from the full view.
 
-- Beats, cues and captions: the `versions` beats in `src/talk/talk-content.ts`.
+- Beats and captions: the `versions` beats in `src/talk/talk-content.ts`.
 - **Merge switch:** `promptDesign.mergeFullViews` in the same file. `false` = 11 clicks;
   `true` = 8 clicks: the full views of R1, R3 and R3.1 are held for `holdMs`, then the
-  camera zooms in by itself. Decide after the rehearsal.
+  camera zooms in by itself. The talk was given with `false`.
 - Zoom targets (verbatim quotes and where they are): `promptZooms` in
   `src/talk/talk-data.ts`. A test checks every quote against the prompt files and that
   each zoom is at least 18 px on a 1280 × 720 screen.
@@ -91,17 +94,16 @@ it as usual. While the focus is inside the app, Space and the arrow
 keys belong to the app; the clicker (Page Up/Down) still moves the talk, and Esc hands the
 keys back to the talk. The demo starts fresh every time the talk returns to the title.
 
-**Presenter view:** current and next beat, speaker, speaker notes, a 7:00 countdown
+**Presenter view:** current and next beat, speaker, on-screen caption, a 7:00 countdown
 (neutral, yellow from 1:00, red at 0:00, then counting the overtime) and, per section,
 the target time next to the actual time. The countdown starts with the first step away
 from the title, or with **Start**.
 
 ## Change texts and beats
 
-Everything the talk says lives in **`src/talk/talk-content.ts`**: the order of the beats,
-the on-screen captions (≤ 6 words, checked by a test), the labels, the speakers, the
-speaker notes and the section target times. All of it is marked
-`// DRAFT – Aaron & Darvin rewrite` (HSLU rule: no AI-written slide text).
+Everything the talk shows lives in **`src/talk/talk-content.ts`**: the order of the beats,
+the on-screen captions (≤ 6 words, checked by a test), the labels, the speakers and the
+section target times.
 
 Real data (the 39 runs, output snippets) lives in `src/talk/talk-data.ts` and is copied
 verbatim from appendix A/B of the spec and `data-source/`. A test checks it. The peer test
@@ -115,37 +117,13 @@ After the X2 card, the card shrinks into one horizontal bar: how many classmates
 slide shows counts, never percentages, and no decimals. Every segment has an icon, the
 legend a word and the count.
 
-- **The numbers:** `peerTest` in `src/talk/talk-data.ts`, the only block that changes when the
-  survey summary is in. Set `status: 'final'` with the real numbers.
+- **The numbers:** `peerTest` in `src/talk/talk-data.ts` (n = 9, `status: 'final'`).
 - **Placeholder tag:** while `status` is `'PLACEHOLDER'` the slide shows a red "Placeholder"
-  tag, and the final check fails.
+  tag (a test checks it).
 - **One supporting result (P2):** `peerTestDesign.detail` in `src/talk/talk-content.ts`:
   `'off'` (default), `'q7'` (most useful part), `'q5'` (which sheet decided for the
   student) or `'q2q4'` (prepared before → after). Anything but `'off'` adds one click: the
   bar stays and one line grows below it.
-
-## Final check
-
-```sh
-npm run talk:check              # always-on checks
-npm run talk:check -- --final   # before the talk: then the build
-```
-
-With `--final` it fails while the peer test placeholder tag is on the slide or any text in
-`src/talk/talk-content.ts` is still marked `// DRAFT – Aaron & Darvin rewrite` (the list of
-what is left is printed, grouped by section). When both are done it runs the production
-build. The last report is in [final-check.md](./final-check.md).
-
-## Backup video
-
-```sh
-npm run talk:video
-```
-
-Records the full click-through (no audio) to `docs/talk/talk-backup.webm` in a headless Edge
-or Chrome, with "Prepare my meeting" clicked in the demo, and checks offline use on the way:
-any request that leaves localhost fails the run, and so do missing fonts or QR codes.
-Record it again after the texts and the peer test numbers are final.
 
 ## Backup export (PDF and PNG)
 
@@ -162,7 +140,7 @@ Google Chrome (whichever is installed), and writes:
 
 Options: `node scripts/export-talk.mjs --sizes=1920x1080,1280x720 --no-pdf`. Set
 `TALK_BROWSER=chrome` (or a path to a browser executable) to pick the browser.
-Open the PDF full screen if the live talk fails.
+The archived `docs/talk/talk.pdf` and `docs/talk/screens/` were made this way.
 
 ## Frame rate
 
@@ -182,20 +160,3 @@ renders without the GPU). `--trace=trace.json` also saves a Chrome performance t
 With _Reduce motion_ turned on in the operating system (`prefers-reduced-motion`), the
 stage cross-fades between beats and nothing moves. To
 rehearse it without changing the system setting, add `&motion=reduce` to the talk URL.
-
-## On-site checklist
-
-- [ ] Laptop charged and plugged in, notifications off (Focus assist), screen saver off.
-- [ ] `npm run build` done at home; `npm run preview` running; Wi-Fi not needed.
-- [ ] Backup ready: `talk-export/talk.pdf` (or `docs/talk/talk.pdf`) and
-      `docs/talk/talk-backup.webm` on the laptop and on a USB stick.
-- [ ] `npm run talk:check -- --final` passes (no placeholder, no DRAFT text left).
-- [ ] Projector connected: **Win + P → Extend**.
-- [ ] Talk window on the projector: drag it there, press **F11** (or **F**).
-- [ ] Presenter view on the laptop screen (**P** in the talk window).
-- [ ] Clicker: Page Down / Page Up moves both windows.
-- [ ] Walk through once: title → demo (click _Prepare my meeting_) → Home.
-- [ ] Browser zoom at 100 % in both windows (Ctrl + 0).
-- [ ] If only mirroring works: the talk window alone is enough; notes are in
-      `docs/talk/script.md` (print them).
-- [ ] Presenter view: **Reset** the countdown just before you start.
