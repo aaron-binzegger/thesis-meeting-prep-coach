@@ -1,7 +1,7 @@
 {
   "name": "thesis-meeting-prep-coach",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.0",
   "description": "Frontend-only prototype that turns a student's messy notes into a one-page prep sheet for thesis supervisor meetings.",
   "license": "MIT",
   "type": "module",
