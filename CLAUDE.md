@@ -19,7 +19,7 @@
 - Vite, React 18, TypeScript in **strict** mode
 - React Router with **HashRouter** (GitHub Pages, no server rewrites)
 - CSS Modules + CSS custom properties (design tokens in `src/styles/tokens.css`). No CSS framework.
-- Fonts self-hosted via `@fontsource` (Source Serif 4, Inter). No external requests.
+- Fonts self-hosted via `@fontsource` (Newsreader, Atkinson Hyperlegible Next). No external requests.
 - Icons: `lucide-react`
 - Quality: ESLint, Prettier, `tsc --noEmit`. Tests: Vitest + Testing Library.
 - State lives in memory (React context + URL parameters). **Never use localStorage/sessionStorage.**

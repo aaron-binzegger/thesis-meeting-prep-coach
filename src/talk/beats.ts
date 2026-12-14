@@ -47,7 +47,7 @@ export function stationView(station: StationId, current: number): StationView {
   };
 }
 
-/** Caption of a station's beat (draft text from talk-content.ts). */
+/** Caption of a station's beat (text from talk-content.ts). */
 export function captionOf(station: StationId, ref: string): string | undefined {
   return beats.find((b) => b.station === station && b.ref === ref)?.caption;
 }

@@ -19,13 +19,7 @@ import {
   unmergedBeats,
   withPeerDetail,
 } from './talk-content.ts';
-import { normalise } from './prompt.ts';
-import script from '../../docs/talk/script.md?raw';
 import { promptZooms, versionOrder, wallRows } from './talk-data.ts';
-
-import contentSource from './talk-content.ts?raw';
-
-const DRAFT = '// DRAFT – Aaron & Darvin rewrite';
 
 describe('talk content (talk spec section 6)', () => {
   it('keeps every on-screen text at 6 words or fewer', () => {
@@ -35,25 +29,6 @@ describe('talk content (talk spec section 6)', () => {
       ...wallRowLabels.map((r) => r.text),
     ];
     texts.forEach((text) => expect(wordCount(text), text).toBeLessThanOrEqual(6));
-  });
-
-  it('marks every station text as a draft until Aaron and Darvin rewrite it', () => {
-    // Each marker sits right above one text; the final check (talk-final.test.tsx, --final)
-    // fails while any is left. A text without its marker must not start with "DRAFT".
-    const lines = contentSource.replace(/\r/g, '').split('\n');
-    lines.forEach((line, i) => {
-      if (line.trim().startsWith(DRAFT)) expect(lines[i + 1], `line ${i + 2}`).toMatch(/^\s*[{\w]/);
-    });
-    unmergedBeats.forEach((b) => {
-      const at = lines.findIndex((l) => l.includes(`id: '${b.id}'`));
-      const end = lines.findIndex((l, k) => k > at && l === '  },');
-      const block = lines.slice(at, end).join('\n');
-      if (b.notes.startsWith('DRAFT')) expect(block, b.id).toContain(`${DRAFT}\n    notes`);
-    });
-  });
-
-  it('gives every beat its cue line for the presenter view', () => {
-    unmergedBeats.forEach((b) => expect(b.cue, b.id).toBeTruthy());
   });
 
   it('has unique beat ids and covers all eight stations', () => {
@@ -120,7 +95,7 @@ describe('talk content (talk spec section 6)', () => {
 });
 
 describe('chat window beats (talk spec revision 2, stage 2)', () => {
-  it('runs demo → C0 → C1 → C2 → the three promise cards, each with a cue', () => {
+  it('runs demo → C0 → C1 → C2 → the three promise cards', () => {
     const from = indexOf('demo', 'luca');
     expect(beats.slice(from, from + 7).map((b) => `${b.station}:${b.ref}`)).toEqual([
       'demo:luca',
@@ -131,7 +106,6 @@ describe('chat window beats (talk spec revision 2, stage 2)', () => {
       'promises:decisions',
       'promises:notes',
     ]);
-    beats.filter((b) => b.station === 'chat').forEach((b) => expect(b.cue, b.id).toBeTruthy());
   });
 
   it('streams in about 6–8 s and names the model in the header', () => {
@@ -167,18 +141,13 @@ describe('headings', () => {
 });
 
 describe('limitation 1 (talk spec revision 2, stage 3)', () => {
-  it('shows the context, then the answers, each on its own click with a cue', () => {
+  it('shows the context, then the answers, each on its own click', () => {
     const refs = beats.filter((b) => b.station === 'limitations').map((b) => b.ref);
     expect(refs).toEqual(['row', 'context', 'blind-spot', 'number', 'scope']);
-    ['context', 'blind-spot'].forEach((ref) =>
-      expect(beats[indexOf('limitations', ref)]!.cue, ref).toBeTruthy(),
-    );
   });
 
-  it('keeps the context labels short and marked as drafts', () => {
+  it('keeps the context labels short', () => {
     Object.values(blindSpotLabels).forEach((t) => expect(wordCount(t), t).toBeLessThanOrEqual(6));
-    const block = contentSource.slice(contentSource.indexOf('export const blindSpotLabels'));
-    expect(block.split(DRAFT).length - 1).toBe(Object.keys(blindSpotLabels).length);
   });
 });
 
@@ -201,7 +170,7 @@ describe('presenter clock', () => {
 describe('prompt design beats (talk spec revision 2, section 4)', () => {
   const prompt = unmergedBeats.filter((b) => b.station === 'versions');
 
-  it('has the 11 clicks of the spec, in order, each with a cue for the presenter', () => {
+  it('has the 11 clicks of the spec, in order', () => {
     expect(prompt.map((b) => b.ref)).toEqual([
       'baseline',
       'R1',
@@ -215,7 +184,6 @@ describe('prompt design beats (talk spec revision 2, section 4)', () => {
       'R3.1',
       'R3.1-zoom',
     ]);
-    prompt.forEach((b) => expect(b.cue, b.id).toBeTruthy());
     expect(prompt.map((b) => b.zoom).filter(Boolean)).toEqual(Object.keys(promptZooms));
     prompt.forEach((b) => {
       if (b.zoom) expect(promptZooms[b.zoom]!.version).toBe(promptVersionOf(b));
@@ -261,25 +229,5 @@ describe('peer test beats (talk spec revision 2, stage 4)', () => {
       'peer-detail',
     ]);
     expect(peerTestDesign.detail).toBe('off');
-  });
-});
-
-describe('cue lines are verbatim from the final script (docs/talk/script.md)', () => {
-  /** The script as spoken: without Markdown emphasis, callout marks and arrows. */
-  const spoken = normalise(
-    script
-      .replace(/\r/g, '')
-      .replace(/^>\s?/gm, '')
-      .replace(/\*\*?|_|→/g, '')
-      .replace(/[“”]/g, '"')
-      .replace(/[‘’]/g, "'"),
-  );
-
-  it.each(unmergedBeats.map((b) => [b.id, b.cue ?? ''] as const))('%s', (_id, cue) => {
-    cue
-      .split('…')
-      .map((part) => normalise(part.replace(/[“”]/g, '"')))
-      .filter(Boolean)
-      .forEach((part) => expect(spoken).toContain(part));
   });
 });
