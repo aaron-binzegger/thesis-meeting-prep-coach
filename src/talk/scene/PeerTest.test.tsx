@@ -122,3 +122,16 @@ describe('peer test morph', () => {
     expect(css).toContain('::view-transition-new(peer-detail)');
   });
 });
+
+describe('peer test placeholder tag', () => {
+  it('shows the tag exactly while the numbers are placeholders', () => {
+    const i = beats.findIndex((b) => b.id === 'wall-peer');
+    const { container, unmount } = render(
+      <Scene beat={beats[i]!} index={i} from={beats[i - 1]} noteField={null} />,
+    );
+    const tag = container.querySelector('[data-peer-placeholder]');
+    unmount();
+    expect(Boolean(tag)).toBe(peerTest.status === 'PLACEHOLDER');
+    expect(peerTest.status).toBe('final');
+  });
+});

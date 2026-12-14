@@ -390,8 +390,8 @@ export const Q7_PARTS = [
 
 export interface PeerTest {
   /**
-   * 'PLACEHOLDER' while the survey is open: the slide shows a "placeholder" tag and
-   * `npm run talk:check -- --final` fails. Set to 'final' together with the real numbers.
+   * 'PLACEHOLDER' while the survey was open: the slide shows a "placeholder" tag.
+   * 'final' since the real numbers are in.
    */
   status: 'PLACEHOLDER' | 'final';
   /** Complete responses (test responses excluded). */
